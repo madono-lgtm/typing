@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>ぬりタイプ！ | 外壁塗装タイピング</title>
+<style>
+:root{
+  --navy:#1E2A47;
+  --orange:#F08519;
+  --ink:#16202E;
+  --accent:#1E8A4C;
+  --accent-dark:#136338;
+  --board:#23483A;
+  --wood:#8A6A46;
+  --chalk:#F3F5EF;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{
+  font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Noto Sans JP",Meiryo,sans-serif;
+  background:var(--navy);color:var(--ink);-webkit-font-smoothing:antialiased;
+}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Courier New",monospace;}
+.screen{position:fixed;inset:0;display:none;}
+.screen.active{display:flex;}
+
+/* ==================== TITLE : 夜の現場×青図 ==================== */
+#titleScreen{
+  flex-direction:column;align-items:center;justify-content:center;
+  padding:28px 20px;overflow-y:auto;
+  background:
+    linear-gradient(rgba(10,20,40,0) 55%, rgba(6,12,26,.55)),
+    repeating-linear-gradient(0deg, rgba(130,175,255,.05) 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(90deg, rgba(130,175,255,.05) 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(0deg, rgba(130,175,255,.09) 0 1px, transparent 1px 140px),
+    repeating-linear-gradient(90deg, rgba(130,175,255,.09) 0 1px, transparent 1px 140px),
+    radial-gradient(1100px 520px at 78% 108%, rgba(240,133,25,.22), transparent 60%),
+    linear-gradient(180deg,#0D1B33 0%, #14243D 60%, #1A2C48 100%);
+}
+#craneArt{
+  position:fixed;right:-30px;top:0;height:78vh;opacity:.9;pointer-events:none;
+  filter:drop-shadow(0 0 30px rgba(0,0,0,.4));
+}
+#craneArt .beacon{animation:beacon 2.2s ease-in-out infinite;}
+@keyframes beacon{0%,100%{opacity:1;}50%{opacity:.15;}}
+.title-inner{width:100%;max-width:900px;display:flex;flex-direction:column;align-items:center;position:relative;z-index:2;}
+.title-badge{
+  color:#F5B36B;letter-spacing:.4em;font-size:11px;font-weight:800;
+  padding:6px 0 6px .4em;margin-bottom:6px;text-transform:uppercase;
+}
+.title-wrap{position:relative;display:inline-block;}
+h1.game-title{
+  color:#fff;font-size:clamp(46px,9.5vw,92px);font-weight:900;letter-spacing:.03em;
+  line-height:1.02;text-align:center;position:relative;z-index:1;
+  text-shadow:0 4px 24px rgba(0,0,0,.45);
+}
+.brush-swash{
+  position:absolute;left:-6%;right:-6%;bottom:-4px;height:.52em;z-index:0;
+  font-size:clamp(46px,9.5vw,92px);
+}
+.title-sub{
+  color:#9FB0CE;margin-top:14px;font-size:clamp(12px,2.4vw,15px);letter-spacing:.32em;font-weight:700;
+}
+.hazard-bar{
+  width:min(560px,82%);height:10px;margin:26px 0 30px;border-radius:2px;
+  background:repeating-linear-gradient(-45deg,#F0A519 0 16px,#1A2233 16px 32px);
+  box-shadow:0 2px 0 rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.12);
+}
+.mode-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px 22px;width:100%;}
+@media(max-width:660px){.mode-grid{grid-template-columns:1fr;gap:16px;}}
+
+/* 作業指示書カード */
+.mode-card{
+  --mc:#1E8A4C;
+  position:relative;background:#FBFAF6;border:none;border-radius:4px;
+  padding:38px 18px 16px;text-align:left;cursor:pointer;
+  box-shadow:0 14px 30px rgba(0,0,0,.45), 0 2px 0 rgba(255,255,255,.06);
+  transform:rotate(var(--tilt,-1.1deg));
+  transition:transform .18s ease, box-shadow .18s ease;
+  background-image:
+    linear-gradient(rgba(0,0,0,.028) 1px, transparent 1px);
+  background-size:100% 26px;
+}
+.mode-card:nth-child(2n){--tilt:1deg;}
+.mode-card:hover,.mode-card:focus-visible{
+  transform:rotate(0deg) translateY(-5px);
+  box-shadow:0 22px 44px rgba(0,0,0,.55);outline:none;
+}
+.mode-card:focus-visible{outline:3px solid var(--mc);outline-offset:3px;}
+.mode-card::before{ /* バインダークリップ */
+  content:"";position:absolute;top:-11px;left:50%;transform:translateX(-50%);
+  width:86px;height:20px;border-radius:5px;
+  background:linear-gradient(180deg,#39404A,#20262E);
+  box-shadow:0 3px 6px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.25);
+}
+.mc-head{
+  position:absolute;top:0;left:0;right:0;height:28px;
+  border-bottom:2px solid var(--mc);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 12px;font-size:10.5px;font-weight:800;letter-spacing:.18em;color:#8A2A22;
+}
+.mc-head .no{color:#666;letter-spacing:.1em;}
+.mode-name{font-size:21px;font-weight:900;letter-spacing:.02em;color:#1a1a1a;}
+.mode-line{
+  font-size:10.5px;font-weight:800;color:#fff;background:var(--mc);border-radius:3px;
+  display:inline-block;padding:3px 10px;margin:7px 0 9px;letter-spacing:.12em;
+}
+.mode-desc{font-size:12.5px;color:#555;line-height:1.75;min-height:3.4em;}
+.mc-foot{
+  display:flex;justify-content:space-between;align-items:center;
+  border-top:1px dashed #c8c4ba;margin-top:12px;padding-top:9px;
+  font-size:11px;font-weight:800;color:#666;letter-spacing:.06em;
+}
+.mc-foot .stars{color:var(--mc);letter-spacing:.14em;}
+.title-note{color:#7488A9;font-size:12px;margin-top:30px;letter-spacing:.06em;text-align:center;line-height:2;}
+.title-note kbd{
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:5px;
+  padding:1px 8px;font-size:11px;color:#D9E2F2;font-family:inherit;
+}
+
+/* ==================== GAME : 現場シーン ==================== */
+#gameScreen{flex-direction:column;background:#87B2E0;}
+#sceneWrap{position:absolute;inset:0;}
+#sceneWrap.shake{animation:camshake .2s;}
+@keyframes camshake{
+  0%,100%{transform:none;}25%{transform:translate(4px,-3px);}
+  55%{transform:translate(-4px,2px);}80%{transform:translate(2px,2px);}
+}
+#sceneSvg{width:100%;height:100%;display:block;}
+#vignette{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(120% 90% at 50% 42%, transparent 62%, rgba(10,18,32,.28));}
+
+/* 安全掲示HUD */
+#hud{
+  position:absolute;top:14px;left:50%;transform:translateX(-50%);
+  background:#1B2430;color:#EAEFF6;border-radius:10px;z-index:6;
+  display:flex;align-items:center;gap:0;overflow:hidden;
+  box-shadow:0 8px 24px rgba(0,0,0,.35);
+  border-top:6px solid transparent;
+  border-image:repeating-linear-gradient(-45deg,#F0A519 0 10px,#161C26 10px 20px) 6;
+  white-space:nowrap;max-width:calc(100% - 20px);
+}
+.hud-safety{
+  display:flex;align-items:center;gap:7px;background:#123B27;color:#CFF3DC;
+  padding:9px 15px;font-size:12px;font-weight:900;letter-spacing:.14em;
+}
+.gcross{
+  width:17px;height:17px;display:inline-block;position:relative;background:transparent;
+}
+.gcross::before,.gcross::after{content:"";position:absolute;background:#3DBF74;}
+.gcross::before{left:6px;top:0;width:5px;height:17px;}
+.gcross::after{top:6px;left:0;width:17px;height:5px;}
+.hud-item{display:flex;align-items:baseline;gap:5px;padding:9px 16px;border-left:1px solid rgba(255,255,255,.1);}
+.hud-item .v{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums;}
+.hud-item .l{font-size:10.5px;font-weight:700;color:#93A2B8;}
+#hudCombo .v{color:#F5A63B;transition:transform .1s;}
+#hudCombo.pop .v{transform:scale(1.4);}
+@media(max-width:560px){.hud-safety span.txt{display:none;}.hud-item{padding:9px 11px;}}
+
+#quitHint{
+  position:absolute;left:12px;top:14px;z-index:6;font-size:11px;color:#E6ECF4;
+  background:rgba(20,30,46,.72);border-radius:999px;padding:6px 13px;font-weight:700;letter-spacing:.05em;
+}
+
+/* コンボ吹き出し */
+.combo-toast{
+  position:absolute;top:84px;left:50%;transform:translateX(-50%);z-index:7;
+  background:#F08519;color:#fff;font-weight:900;font-size:15px;letter-spacing:.08em;
+  padding:9px 22px;border-radius:999px;box-shadow:0 8px 20px rgba(240,133,25,.4);
+  animation:toast 1.5s ease both;pointer-events:none;white-space:nowrap;
+}
+@keyframes toast{
+  0%{opacity:0;transform:translate(-50%,14px) scale(.85);}
+  14%{opacity:1;transform:translate(-50%,0) scale(1.04);}
+  22%{transform:translate(-50%,0) scale(1);}
+  78%{opacity:1;}
+  100%{opacity:0;transform:translate(-50%,-18px);}
+}
+
+/* ==================== 工事黒板 ==================== */
+#wordCard{
+  position:absolute;left:50%;transform:translateX(-50%);
+  bottom:18px;width:min(680px,calc(100% - 16px));
+  background:
+    radial-gradient(140% 120% at 30% 20%, rgba(255,255,255,.05), transparent 50%),
+    var(--board);
+  border:9px solid var(--wood);border-radius:6px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.16), inset 0 0 46px rgba(0,0,0,.34),
+             0 18px 44px rgba(8,16,30,.5);
+  color:var(--chalk);z-index:6;padding:10px 16px 12px;
+}
+#wordCard.shake{animation:bshake .18s;}
+@keyframes bshake{
+  0%,100%{transform:translateX(-50%);}
+  25%{transform:translateX(calc(-50% - 10px)) rotate(-.4deg);}
+  75%{transform:translateX(calc(-50% + 10px)) rotate(.4deg);}
+}
+.bb-row{
+  display:flex;align-items:center;gap:10px;
+  border-bottom:1.5px solid rgba(243,245,239,.55);
+  padding:5px 2px;font-size:12.5px;font-weight:700;letter-spacing:.08em;
+}
+.bb-label{
+  flex:0 0 auto;font-size:11px;letter-spacing:.3em;color:rgba(243,245,239,.75);
+  border-right:1.5px solid rgba(243,245,239,.55);padding-right:10px;
+}
+.bb-val{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bb-no{margin-left:auto;font-variant-numeric:tabular-nums;color:#FFD98E;letter-spacing:.05em;flex:0 0 auto;}
+.bb-main{text-align:center;padding:8px 0 4px;}
+.bb-cat{font-size:11.5px;color:rgba(243,245,239,.72);font-weight:700;letter-spacing:.2em;
+  display:flex;align-items:center;justify-content:center;gap:8px;}
+.bb-swatch{width:13px;height:13px;border-radius:3px;border:1.5px solid rgba(243,245,239,.8);display:none;}
+.bb-kanji{
+  font-size:clamp(30px,7.2vw,50px);font-weight:900;letter-spacing:.08em;line-height:1.15;
+  text-shadow:0 0 6px rgba(255,255,255,.14);animation:cardin .22s ease;
+}
+@keyframes cardin{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+.bb-kana{font-size:clamp(11px,2.4vw,15px);font-weight:700;color:rgba(243,245,239,.85);letter-spacing:.32em;margin-top:2px;}
+.bb-romaji{
+  margin-top:7px;font-size:clamp(18px,4.4vw,27px);letter-spacing:.07em;font-weight:600;min-height:1.35em;
+}
+.bb-romaji .done{color:#8CE0A8;}
+.bb-romaji .rest{color:rgba(243,245,239,.42);}
+.bb-romaji .caret{
+  display:inline-block;width:2px;height:1em;background:var(--chalk);
+  vertical-align:-.12em;animation:blink 1s steps(1) infinite;margin:0 1px;
+}
+@keyframes blink{50%{opacity:0;}}
+.bb-romaji.missflash .rest{color:#FF9A8F;}
+.bb-foot{
+  display:flex;justify-content:space-between;align-items:center;
+  border-top:1.5px solid rgba(243,245,239,.55);padding-top:6px;margin-top:4px;
+  font-size:11.5px;font-weight:700;letter-spacing:.1em;color:rgba(243,245,239,.8);
+}
+.bb-foot .nx{color:#FFD98E;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* カウントダウン */
+#countdown{
+  position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
+  z-index:20;pointer-events:none;background:rgba(10,18,32,.34);backdrop-filter:blur(2px);
+}
+#cdSafety{
+  font-size:clamp(28px,6.5vw,52px);font-weight:900;color:#FFD98E;letter-spacing:.2em;
+  text-shadow:0 4px 18px rgba(0,0,0,.5);
+}
+#cdNum{
+  font-size:clamp(90px,20vw,160px);font-weight:900;color:#fff;line-height:1;
+  text-shadow:0 8px 30px rgba(0,0,0,.5);animation:cd .9s ease both;margin-top:6px;
+}
+@keyframes cd{0%{transform:scale(1.8);opacity:0;}25%{transform:scale(1);opacity:1;}80%{opacity:1;}100%{opacity:0;}}
+
+/* 完工スタンプ */
+#kankoStamp{
+  position:absolute;top:38%;left:50%;z-index:21;display:none;
+  transform:translate(-50%,-50%) rotate(-9deg);
+  color:#D63B2F;border:7px solid #D63B2F;border-radius:14px;
+  font-size:clamp(54px,13vw,110px);font-weight:900;letter-spacing:.15em;
+  padding:6px 34px 6px 44px;background:rgba(255,255,255,.08);
+  text-shadow:0 0 1px #D63B2F;
+  box-shadow:inset 0 0 0 2px rgba(214,59,47,.4);
+  animation:stampin .45s cubic-bezier(.2,1.5,.4,1) both;
+}
+@keyframes stampin{
+  0%{opacity:0;transform:translate(-50%,-50%) rotate(-9deg) scale(2.6);}
+  100%{opacity:1;transform:translate(-50%,-50%) rotate(-9deg) scale(1);}
+}
+
+/* ==================== RESULT : 完工検査報告書 ==================== */
+#resultScreen{
+  flex-direction:column;align-items:center;justify-content:center;padding:24px;overflow-y:auto;
+  background:
+    repeating-linear-gradient(0deg, rgba(130,175,255,.05) 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(90deg, rgba(130,175,255,.05) 0 1px, transparent 1px 28px),
+    radial-gradient(900px 480px at 50% -10%, rgba(240,133,25,.2), transparent 60%),
+    linear-gradient(180deg,#0D1B33,#17273F);
+}
+.report{
+  width:min(580px,100%);background:#FBFAF6;border-radius:4px;position:relative;
+  padding:30px 30px 26px;box-shadow:0 26px 60px rgba(0,0,0,.55);
+  animation:cardin .3s ease;
+  background-image:linear-gradient(rgba(0,0,0,.025) 1px, transparent 1px);
+  background-size:100% 28px;
+}
+.rp-head{
+  text-align:center;border-bottom:3px double #333;padding-bottom:12px;
+}
+.rp-title{font-size:24px;font-weight:900;letter-spacing:.4em;padding-left:.4em;}
+.rp-sub{font-size:11px;color:#777;font-weight:700;letter-spacing:.14em;margin-top:5px;}
+.rp-meta{
+  display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#555;
+  padding:10px 2px 2px;letter-spacing:.05em;
+}
+.rp-table{width:100%;border-collapse:collapse;margin-top:10px;}
+.rp-table td{
+  border:1.5px solid #B9B4A8;padding:9px 12px;font-size:13px;font-weight:700;
+}
+.rp-table td.h{background:#EFECE3;width:38%;letter-spacing:.14em;color:#444;font-size:12px;}
+.rp-table td.v{font-size:19px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.02em;}
+.rp-table td.v small{font-size:11px;font-weight:700;color:#888;margin-left:4px;}
+.rp-pass{
+  margin-top:14px;font-size:14px;font-weight:900;letter-spacing:.2em;color:#333;
+  display:flex;align-items:center;gap:10px;
+}
+.rp-comment{font-size:12.5px;color:#666;font-weight:700;margin-top:6px;line-height:1.7;}
+.rank-stamp{
+  position:absolute;right:26px;top:88px;width:112px;height:112px;border-radius:50%;
+  border:5px solid #D63B2F;color:#D63B2F;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;transform:rotate(11deg);
+  animation:stampin2 .4s cubic-bezier(.2,1.5,.4,1) .35s both;
+  background:rgba(214,59,47,.03);
+}
+@keyframes stampin2{
+  0%{opacity:0;transform:rotate(11deg) scale(2.4);}
+  100%{opacity:1;transform:rotate(11deg) scale(1);}
+}
+.rank-stamp .rl{font-size:9px;font-weight:900;letter-spacing:.3em;padding-left:.3em;}
+.rank-stamp .rk{font-size:38px;font-weight:900;line-height:1.15;letter-spacing:.04em;}
+.rank-stamp .rd{font-size:8.5px;font-weight:800;letter-spacing:.12em;border-top:1.5px solid #D63B2F;padding-top:3px;margin-top:3px;}
+@media(max-width:520px){.rank-stamp{width:92px;height:92px;right:16px;top:96px;}.rank-stamp .rk{font-size:30px;}}
+.rs-btns{display:flex;gap:12px;margin-top:22px;}
+.rs-btn{
+  flex:1;border:none;border-radius:8px;padding:15px 0;font-size:15px;font-weight:900;
+  cursor:pointer;letter-spacing:.1em;font-family:inherit;transition:transform .12s ease;
+}
+.rs-btn:hover{transform:translateY(-2px);}
+.rs-btn.primary{background:var(--accent);color:#fff;box-shadow:0 6px 0 var(--accent-dark);}
+.rs-btn.primary:active{transform:translateY(3px);box-shadow:0 2px 0 var(--accent-dark);}
+.rs-btn.secondary{background:#E6E3D9;color:#444;}
+
+.confetti{position:fixed;top:-14px;width:10px;height:16px;z-index:60;pointer-events:none;animation:fall linear both;}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);}}
+
+#soundBtn{
+  position:fixed;right:12px;top:14px;z-index:50;width:40px;height:40px;border-radius:50%;
+  border:1.5px solid rgba(255,255,255,.35);background:rgba(15,25,42,.6);color:#fff;
+  font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+}
+#mobileInput{position:fixed;top:-100px;left:0;width:10px;height:10px;opacity:0;border:none;}
+
+/* SVGシーン用 */
+.cloud{animation:drift linear infinite;}
+@keyframes drift{from{transform:translateX(-260px);}to{transform:translateX(1460px);}}
+.active-panel{
+  fill:none;stroke:#FFB44A;stroke-width:5;stroke-dasharray:14 9;
+  animation:panelpulse 1.1s ease-in-out infinite;pointer-events:none;
+}
+@keyframes panelpulse{0%,100%{opacity:.95;}50%{opacity:.35;}}
+
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;}
+  .cloud{animation:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= TITLE ================= -->
+<div class="screen active" id="titleScreen">
+  <svg id="craneArt" viewBox="0 0 420 760" aria-hidden="true">
+    <g fill="#0B1830">
+      <rect x="196" y="120" width="30" height="640"/>
+      <rect x="188" y="112" width="46" height="14"/>
+      <rect x="60"  y="86"  width="340" height="16"/>
+      <rect x="30"  y="94"  width="40"  height="30"/>
+      <path d="M211 30 L60 92 L64 104 L211 46 Z"/>
+      <path d="M211 30 L396 92 L392 104 L211 46 Z"/>
+      <rect x="205" y="18" width="12" height="26"/>
+      <rect x="330" y="102" width="3" height="120"/>
+      <rect x="316" y="222" width="30" height="22"/>
+      <path d="M321 244 L341 244 L336 262 L326 262 Z"/>
+    </g>
+    <g stroke="#0B1830" stroke-width="4" opacity=".9">
+      <line x1="200" y1="160" x2="226" y2="210"/><line x1="226" y1="160" x2="200" y2="210"/>
+      <line x1="200" y1="230" x2="226" y2="280"/><line x1="226" y1="230" x2="200" y2="280"/>
+      <line x1="200" y1="300" x2="226" y2="350"/><line x1="226" y1="300" x2="200" y2="350"/>
+      <line x1="200" y1="370" x2="226" y2="420"/><line x1="226" y1="370" x2="200" y2="420"/>
+      <line x1="200" y1="440" x2="226" y2="490"/><line x1="226" y1="440" x2="200" y2="490"/>
+      <line x1="200" y1="510" x2="226" y2="560"/><line x1="226" y1="510" x2="200" y2="560"/>
+      <line x1="200" y1="580" x2="226" y2="630"/><line x1="226" y1="580" x2="200" y2="630"/>
+      <line x1="200" y1="650" x2="226" y2="700"/><line x1="226" y1="650" x2="200" y2="700"/>
+    </g>
+    <circle class="beacon" cx="211" cy="12" r="7" fill="#FF4B3A"/>
+  </svg>
+
+  <div class="title-inner">
+    <div class="title-badge">Kyoei Presents</div>
+    <div class="title-wrap">
+      <svg class="brush-swash" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M6 38 Q 90 16 200 26 T 396 24 L 392 46 Q 260 58 150 50 T 8 52 Z" fill="#F08519" opacity=".92"/>
+        <path d="M6 38 Q 90 16 200 26 T 396 24" stroke="#FFB25A" stroke-width="3" fill="none" opacity=".7"/>
+      </svg>
+      <h1 class="game-title">ぬりタイプ！</h1>
+    </div>
+    <div class="title-sub">外壁塗装タイピング ─ 現場で指を鍛えろ。</div>
+    <div class="hazard-bar"></div>
+
+    <div class="mode-grid">
+      <button class="mode-card" data-mode="koutei" style="--mc:#1E8A4C">
+        <span class="mc-head"><span>作 業 指 示 書</span><span class="no">No.01</span></span>
+        <div class="mode-name">塗装工程モード</div>
+        <span class="mode-line">工種：外壁塗装一式</span>
+        <p class="mode-desc">現地調査から引き渡しまで、全16工程を順番に施工。1語打つごとに建物が1面ずつ塗り上がっていく王道モード。</p>
+        <div class="mc-foot"><span>予定工数：全16語</span><span class="stars">難易度 ★★☆</span></div>
+      </button>
+      <button class="mode-card" data-mode="yougo" style="--mc:#2C6FB8">
+        <span class="mc-head"><span>作 業 指 示 書</span><span class="no">No.02</span></span>
+        <div class="mode-name">塗装用語モード</div>
+        <span class="mode-line">工種：現場用語</span>
+        <p class="mode-desc">ケレン・縁切り・タスペーサー…現場のリアル用語40語からランダム20語。職人度が試される実戦モード。</p>
+        <div class="mc-foot"><span>予定工数：全20語</span><span class="stars">難易度 ★★★</span></div>
+      </button>
+      <button class="mode-card" data-mode="iro" style="--mc:#8A4C9E">
+        <span class="mc-head"><span>作 業 指 示 書</span><span class="no">No.03</span></span>
+        <div class="mode-name">カラーモード</div>
+        <span class="mode-line">工種：色彩計画</span>
+        <p class="mode-desc">藍色・茜色・群青色。打った色でそのまま外壁を塗っていく彩りモード。完成した建物は一点モノや。</p>
+        <div class="mc-foot"><span>予定工数：全16色</span><span class="stars">難易度 ★★☆</span></div>
+      </button>
+      <button class="mode-card" data-mode="craft" style="--mc:#F08519">
+        <span class="mc-head"><span>作 業 指 示 書</span><span class="no">No.04</span></span>
+        <div class="mode-name">クラフトファイルモード</div>
+        <span class="mode-line">工種：業務DX</span>
+        <p class="mode-desc">顧客管理・利益計算・電子黒板…CraftFileの機能名を全部打てたら、もう立派なヘビーユーザー。</p>
+        <div class="mc-foot"><span>予定工数：全16語</span><span class="stars">難易度 ★★★</span></div>
+      </button>
+    </div>
+
+    <p class="title-note">
+      指示書をクリック or <kbd>1</kbd>〜<kbd>4</kbd> で作業開始 ／ <kbd>ESC</kbd> で中断 ／ PCキーボード推奨<br>
+      正しいキーだけが進む。ミスるとコンボが途切れるで。
+    </p>
+  </div>
+</div>
+
+<!-- ================= GAME ================= -->
+<div class="screen" id="gameScreen">
+  <div id="sceneWrap"><svg id="sceneSvg" preserveAspectRatio="xMidYMax slice"></svg></div>
+  <div id="vignette"></div>
+
+  <div id="quitHint">ESC：中断</div>
+
+  <div id="hud">
+    <span class="hud-safety"><span class="gcross"></span><span class="txt">安全第一</span></span>
+    <span class="hud-item"><span class="v" id="hudProg">1</span><span class="l" id="hudProgT">/ 16 面</span></span>
+    <span class="hud-item" id="hudCombo"><span class="v">0</span><span class="l">コンボ</span></span>
+    <span class="hud-item"><span class="v" id="hudWpm">0</span><span class="l">WPM</span></span>
+  </div>
+
+  <div id="wordCard">
+    <div class="bb-row">
+      <span class="bb-label">工事名</span><span class="bb-val">ぬりタイプ改修工事</span>
+      <span class="bb-no" id="bbNo">No. 1 / 16</span>
+    </div>
+    <div class="bb-row">
+      <span class="bb-label">工　種</span><span class="bb-val" id="bbLine">—</span>
+    </div>
+    <div class="bb-main">
+      <div class="bb-cat"><span class="bb-swatch" id="bbSwatch"></span><span id="bbCat">—</span></div>
+      <div class="bb-kanji" id="bbKanji">—</div>
+      <div class="bb-kana" id="bbKana">—</div>
+      <div class="bb-romaji mono" id="bbRomaji"></div>
+    </div>
+    <div class="bb-foot">
+      <span>施工者：あなた</span>
+      <span class="nx" id="bbNext">次の作業：—</span>
+    </div>
+  </div>
+
+  <div id="countdown">
+    <div id="cdSafety">ご安全に！</div>
+    <div id="cdNum">3</div>
+  </div>
+  <div id="kankoStamp">完　工</div>
+</div>
+
+<!-- ================= RESULT ================= -->
+<div class="screen" id="resultScreen">
+  <div class="report">
+    <div class="rp-head">
+      <div class="rp-title">完工検査報告書</div>
+      <div class="rp-sub">NURI-TYPE INSPECTION REPORT ─ 株式会社KYOEI 品質管理部</div>
+    </div>
+    <div class="rp-meta">
+      <span id="rpMode">—</span><span id="rpDate">—</span>
+    </div>
+    <table class="rp-table">
+      <tr><td class="h">出 来 高 点</td><td class="v" id="rpScore">0</td></tr>
+      <tr><td class="h">施 工 速 度</td><td class="v" id="rpWpm">0<small>WPM</small></td></tr>
+      <tr><td class="h">仕上がり精度</td><td class="v" id="rpAcc">0<small>%</small></td></tr>
+      <tr><td class="h">連 続 作 業</td><td class="v" id="rpCombo">0<small>コンボ</small></td></tr>
+      <tr><td class="h">手 直 し</td><td class="v" id="rpMiss">0<small>回</small></td></tr>
+      <tr><td class="h">工　期</td><td class="v" id="rpTime">0.0<small>秒</small></td></tr>
+    </table>
+    <div class="rp-pass">検査結果：<span id="rpPass">合格</span></div>
+    <div class="rp-comment" id="rpComment">—</div>
+    <div class="rank-stamp">
+      <span class="rl">職人認定</span>
+      <span class="rk" id="rpRank">職人</span>
+      <span class="rd">KYOEI 検査済</span>
+    </div>
+    <div class="rs-btns">
+      <button class="rs-btn secondary" id="btnBack">指示書に戻る</button>
+      <button class="rs-btn primary" id="btnRetry">再施工する（Enter）</button>
+    </div>
+  </div>
+</div>
+
+<button id="soundBtn" title="サウンド ON/OFF">🔊</button>
+<input id="mobileInput" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text">
+
+<script>
+"use strict";
+/* =========================================================
+   ぬりタイプ！ v2 — 現場没入版
+   1語打つごとに建物が1面ずつ塗り上がる / 朝→夕方へ時間が進む
+========================================================= */
+
+/* ---------------- word data ---------------- */
+const MODES = {
+  koutei: {
+    name: "塗装工程モード", line: "外壁塗装一式", color: "#1E8A4C", colorDark: "#136338",
+    ordered: true, count: 16,
+    words: [
+      {k:"現地調査",   y:"げんちちょうさ",     c:"STEP 01｜受注前"},
+      {k:"見積提出",   y:"みつもりていしゅつ",  c:"STEP 02｜受注前"},
+      {k:"契約",       y:"けいやく",           c:"STEP 03｜受注"},
+      {k:"近隣挨拶",   y:"きんりんあいさつ",    c:"STEP 04｜着工準備"},
+      {k:"足場設置",   y:"あしばせっち",       c:"STEP 05｜仮設"},
+      {k:"高圧洗浄",   y:"こうあつせんじょう",  c:"STEP 06｜下地"},
+      {k:"養生",       y:"ようじょう",         c:"STEP 07｜下地"},
+      {k:"下地処理",   y:"したじしょり",       c:"STEP 08｜下地"},
+      {k:"シーリング", y:"しーりんぐ",         c:"STEP 09｜防水"},
+      {k:"下塗り",     y:"したぬり",           c:"STEP 10｜塗装"},
+      {k:"中塗り",     y:"なかぬり",           c:"STEP 11｜塗装"},
+      {k:"上塗り",     y:"うわぬり",           c:"STEP 12｜塗装"},
+      {k:"付帯部塗装", y:"ふたいぶとそう",     c:"STEP 13｜塗装"},
+      {k:"完了検査",   y:"かんりょうけんさ",    c:"STEP 14｜検査"},
+      {k:"足場解体",   y:"あしばかいたい",     c:"STEP 15｜仮設"},
+      {k:"引き渡し",   y:"ひきわたし",         c:"STEP 16｜完工"}
+    ]
+  },
+  yougo: {
+    name: "塗装用語モード", line: "現場用語", color: "#2C6FB8", colorDark: "#1D4E85",
+    ordered: false, count: 20,
+    words: [
+      {k:"ケレン",       y:"けれん",             c:"下地処理"},
+      {k:"シーラー",     y:"しーらー",           c:"下塗り材"},
+      {k:"フィラー",     y:"ふぃらー",           c:"下塗り材"},
+      {k:"プライマー",   y:"ぷらいまー",         c:"下塗り材"},
+      {k:"希釈",         y:"きしゃく",           c:"調合"},
+      {k:"艶消し",       y:"つやけし",           c:"仕上げ"},
+      {k:"遮熱塗料",     y:"しゃねつとりょう",    c:"機能性塗料"},
+      {k:"断熱塗料",     y:"だんねつとりょう",    c:"機能性塗料"},
+      {k:"フッ素塗料",   y:"ふっそとりょう",      c:"高耐久塗料"},
+      {k:"無機塗料",     y:"むきとりょう",        c:"高耐久塗料"},
+      {k:"弾性塗料",     y:"だんせいとりょう",    c:"機能性塗料"},
+      {k:"ラジカル制御", y:"らじかるせいぎょ",    c:"塗料技術"},
+      {k:"光触媒",       y:"ひかりしょくばい",    c:"塗料技術"},
+      {k:"チョーキング", y:"ちょーきんぐ",        c:"劣化症状"},
+      {k:"クラック",     y:"くらっく",           c:"劣化症状"},
+      {k:"爆裂",         y:"ばくれつ",           c:"劣化症状"},
+      {k:"色褪せ",       y:"いろあせ",           c:"劣化症状"},
+      {k:"雨漏り",       y:"あまもり",           c:"劣化症状"},
+      {k:"錆止め",       y:"さびどめ",           c:"防錆"},
+      {k:"刷毛",         y:"はけ",               c:"道具"},
+      {k:"ローラー",     y:"ろーらー",           c:"道具"},
+      {k:"吹き付け",     y:"ふきつけ",           c:"工法"},
+      {k:"三度塗り",     y:"さんどぬり",         c:"工法"},
+      {k:"飛散防止",     y:"ひさんぼうし",        c:"仮設"},
+      {k:"目地",         y:"めじ",               c:"シーリング"},
+      {k:"コーキング",   y:"こーきんぐ",          c:"シーリング"},
+      {k:"増し打ち",     y:"ましうち",           c:"シーリング"},
+      {k:"打ち替え",     y:"うちかえ",           c:"シーリング"},
+      {k:"膜厚",         y:"まくあつ",           c:"品質管理"},
+      {k:"乾燥時間",     y:"かんそうじかん",      c:"品質管理"},
+      {k:"耐候性",       y:"たいこうせい",        c:"品質管理"},
+      {k:"縁切り",       y:"えんきり",           c:"屋根塗装"},
+      {k:"タスペーサー", y:"たすぺーさー",        c:"屋根塗装"},
+      {k:"軒天",         y:"のきてん",           c:"付帯部"},
+      {k:"破風板",       y:"はふいた",           c:"付帯部"},
+      {k:"雨樋",         y:"あまどい",           c:"付帯部"},
+      {k:"笠木",         y:"かさぎ",             c:"付帯部"}
+    ]
+  },
+  iro: {
+    name: "カラーモード", line: "色彩計画", color: "#8A4C9E", colorDark: "#63356F",
+    ordered: false, count: 16,
+    words: [
+      {k:"藍色",     y:"あいいろ",       c:"日本の伝統色", hex:"#165E83"},
+      {k:"朱色",     y:"しゅいろ",       c:"日本の伝統色", hex:"#EB6101"},
+      {k:"茜色",     y:"あかねいろ",     c:"日本の伝統色", hex:"#B7282E"},
+      {k:"鶯色",     y:"うぐいすいろ",   c:"日本の伝統色", hex:"#928C36"},
+      {k:"漆黒",     y:"しっこく",       c:"日本の伝統色", hex:"#1C1C24"},
+      {k:"純白",     y:"じゅんぱく",     c:"日本の伝統色", hex:"#F6F6F0"},
+      {k:"山吹色",   y:"やまぶきいろ",   c:"日本の伝統色", hex:"#F8B500"},
+      {k:"桜色",     y:"さくらいろ",     c:"日本の伝統色", hex:"#F3D7DA"},
+      {k:"抹茶色",   y:"まっちゃいろ",   c:"日本の伝統色", hex:"#C5C56A"},
+      {k:"群青色",   y:"ぐんじょういろ", c:"日本の伝統色", hex:"#4C6CB3"},
+      {k:"桔梗色",   y:"ききょういろ",   c:"日本の伝統色", hex:"#5654A2"},
+      {k:"柿色",     y:"かきいろ",       c:"日本の伝統色", hex:"#ED6D3D"},
+      {k:"小豆色",   y:"あずきいろ",     c:"日本の伝統色", hex:"#96514D"},
+      {k:"若草色",   y:"わかくさいろ",   c:"日本の伝統色", hex:"#C3D825"},
+      {k:"藤色",     y:"ふじいろ",       c:"日本の伝統色", hex:"#BBA1CB"},
+      {k:"琥珀色",   y:"こはくいろ",     c:"日本の伝統色", hex:"#BF783A"},
+      {k:"鉛色",     y:"なまりいろ",     c:"日本の伝統色", hex:"#7B7C7D"},
+      {k:"墨色",     y:"すみいろ",       c:"日本の伝統色", hex:"#3B3D40"},
+      {k:"鼠色",     y:"ねずみいろ",     c:"日本の伝統色", hex:"#949495"},
+      {k:"生成り色", y:"きなりいろ",     c:"日本の伝統色", hex:"#F0EBDD"}
+    ]
+  },
+  craft: {
+    name: "クラフトファイルモード", line: "業務DX", color: "#F08519", colorDark: "#B75F06",
+    ordered: false, count: 16,
+    words: [
+      {k:"クラフトファイル",       y:"くらふとふぁいる",         c:"CraftFile"},
+      {k:"顧客管理",               y:"こきゃくかんり",           c:"CraftFile 機能"},
+      {k:"案件管理",               y:"あんけんかんり",           c:"CraftFile 機能"},
+      {k:"見積作成",               y:"みつもりさくせい",         c:"CraftFile 機能"},
+      {k:"発注書",                 y:"はっちゅうしょ",           c:"CraftFile 機能"},
+      {k:"請求書",                 y:"せいきゅうしょ",           c:"CraftFile 機能"},
+      {k:"工程表",                 y:"こうていひょう",           c:"CraftFile 機能"},
+      {k:"ガントチャート",         y:"がんとちゃーと",           c:"CraftFile 機能"},
+      {k:"利益計算",               y:"りえきけいさん",           c:"CraftFile 機能"},
+      {k:"下請価格",               y:"したうけかかく",           c:"CraftFile 機能"},
+      {k:"電子黒板",               y:"でんしこくばん",           c:"CraftFile 機能"},
+      {k:"写真台帳",               y:"しゃしんだいちょう",       c:"CraftFile 機能"},
+      {k:"劣化診断",               y:"れっかしんだん",           c:"CraftFile 機能"},
+      {k:"診断レポート",           y:"しんだんれぽーと",         c:"CraftFile 機能"},
+      {k:"カラーシミュレーション", y:"からーしみゅれーしょん",   c:"CraftFile 機能"},
+      {k:"完了報告書",             y:"かんりょうほうこくしょ",   c:"CraftFile 機能"},
+      {k:"提案書",                 y:"ていあんしょ",             c:"CraftFile 機能"},
+      {k:"日報",                   y:"にっぽう",                 c:"CraftFile 機能"},
+      {k:"現場管理",               y:"げんばかんり",             c:"CraftFile 機能"},
+      {k:"施工写真",               y:"せこうしゃしん",           c:"CraftFile 機能"},
+      {k:"受注管理",               y:"じゅちゅうかんり",         c:"CraftFile 機能"},
+      {k:"カレンダー",             y:"かれんだー",               c:"CraftFile 機能"},
+      {k:"チャット",               y:"ちゃっと",                 c:"CraftFile 機能"},
+      {k:"粗利",                   y:"あらり",                   c:"CraftFile 機能"}
+    ]
+  }
+};
+
+/* ---------------- romaji engine (tested) ---------------- */
+const KANA_MAP = {
+  "あ":["a"],"い":["i","yi"],"う":["u","wu"],"え":["e"],"お":["o"],
+  "か":["ka","ca"],"き":["ki"],"く":["ku","cu","qu"],"け":["ke"],"こ":["ko","co"],
+  "さ":["sa"],"し":["shi","si","ci"],"す":["su"],"せ":["se","ce"],"そ":["so"],
+  "た":["ta"],"ち":["chi","ti"],"つ":["tsu","tu"],"て":["te"],"と":["to"],
+  "な":["na"],"に":["ni"],"ぬ":["nu"],"ね":["ne"],"の":["no"],
+  "は":["ha"],"ひ":["hi"],"ふ":["fu","hu"],"へ":["he"],"ほ":["ho"],
+  "ま":["ma"],"み":["mi"],"む":["mu"],"め":["me"],"も":["mo"],
+  "や":["ya"],"ゆ":["yu"],"よ":["yo"],
+  "ら":["ra"],"り":["ri"],"る":["ru"],"れ":["re"],"ろ":["ro"],
+  "わ":["wa"],"を":["wo"],
+  "が":["ga"],"ぎ":["gi"],"ぐ":["gu"],"げ":["ge"],"ご":["go"],
+  "ざ":["za"],"じ":["ji","zi"],"ず":["zu"],"ぜ":["ze"],"ぞ":["zo"],
+  "だ":["da"],"ぢ":["di"],"づ":["du"],"で":["de"],"ど":["do"],
+  "ば":["ba"],"び":["bi"],"ぶ":["bu"],"べ":["be"],"ぼ":["bo"],
+  "ぱ":["pa"],"ぴ":["pi"],"ぷ":["pu"],"ぺ":["pe"],"ぽ":["po"],
+  "きゃ":["kya"],"きゅ":["kyu"],"きょ":["kyo"],
+  "しゃ":["sha","sya"],"しゅ":["shu","syu"],"しょ":["sho","syo"],"しぇ":["she","sye"],
+  "ちゃ":["cha","tya","cya"],"ちゅ":["chu","tyu","cyu"],"ちょ":["cho","tyo","cyo"],"ちぇ":["che","tye"],
+  "にゃ":["nya"],"にゅ":["nyu"],"にょ":["nyo"],
+  "ひゃ":["hya"],"ひゅ":["hyu"],"ひょ":["hyo"],
+  "みゃ":["mya"],"みゅ":["myu"],"みょ":["myo"],
+  "りゃ":["rya"],"りゅ":["ryu"],"りょ":["ryo"],
+  "ぎゃ":["gya"],"ぎゅ":["gyu"],"ぎょ":["gyo"],
+  "じゃ":["ja","jya","zya"],"じゅ":["ju","jyu","zyu"],"じょ":["jo","jyo","zyo"],"じぇ":["je","jye"],
+  "びゃ":["bya"],"びゅ":["byu"],"びょ":["byo"],
+  "ぴゃ":["pya"],"ぴゅ":["pyu"],"ぴょ":["pyo"],
+  "ふぁ":["fa"],"ふぃ":["fi"],"ふぇ":["fe"],"ふぉ":["fo"],
+  "てぃ":["thi"],"でぃ":["dhi"],"とぅ":["twu"],"どぅ":["dwu"],
+  "うぃ":["wi"],"うぇ":["we"],"うぉ":["uxo"],
+  "ぁ":["xa","la"],"ぃ":["xi","li"],"ぅ":["xu","lu"],"ぇ":["xe","le"],"ぉ":["xo","lo"],
+  "ゃ":["xya","lya"],"ゅ":["xyu","lyu"],"ょ":["xyo","lyo"],
+  "ー":["-"]
+};
+const SMALLS = "ゃゅょぁぃぅぇぉ";
+const VOWELS = "aiueo";
+
+function parseUnits(kana){
+  const units = [];
+  for(let i=0;i<kana.length;i++){
+    const two = kana.slice(i,i+2);
+    if(two.length===2 && SMALLS.includes(two[1]) && KANA_MAP[two]){
+      units.push(two); i++;
+    }else{
+      units.push(kana[i]);
+    }
+  }
+  return units;
+}
+function buildOptions(units){
+  const opts = [];
+  for(let i=0;i<units.length;i++){
+    const u = units[i];
+    if(u === "っ"){
+      const next = units[i+1];
+      let list = [];
+      if(next && next!=="っ" && next!=="ん" && next!=="ー"){
+        const nOpts = KANA_MAP[next] || [next];
+        const heads = [];
+        for(const o of nOpts){
+          const h = o[0];
+          if(!VOWELS.includes(h) && h!=="n" && !heads.includes(h)) heads.push(h);
+        }
+        list = heads.slice();
+      }
+      list.push("xtu","ltu","xtsu","ltsu");
+      opts.push(list);
+    }else if(u === "ん"){
+      const next = units[i+1];
+      let nAllowed = false;
+      if(next){
+        const nOpts = KANA_MAP[next] || [next];
+        nAllowed = nOpts.length>0 && nOpts.every(o=>{
+          const h=o[0]; return !VOWELS.includes(h) && h!=="n" && h!=="y";
+        });
+      }
+      opts.push(nAllowed ? ["n","nn","xn"] : ["nn","xn"]);
+    }else{
+      let list = KANA_MAP[u] ? KANA_MAP[u].slice() : [u];
+      if(u.length===2 && SMALLS.includes(u[1]) && KANA_MAP[u[0]] && KANA_MAP[u[1]]){
+        for(const a of KANA_MAP[u[0]])
+          for(const b of KANA_MAP[u[1]])
+            list.push(a+b);
+      }
+      opts.push(list);
+    }
+  }
+  return opts;
+}
+class TypingWord {
+  constructor(kana){
+    this.units = parseUnits(kana);
+    this.opts = buildOptions(this.units);
+    this.typed = "";
+    this.done = false;
+    this.states = this.opts.length ? this.opts[0].map((_,oi)=>({u:0,o:oi,c:0})) : [];
+  }
+  type(ch){
+    if(this.done) return "done";
+    const next = [];
+    const seen = new Set();
+    const push = (s)=>{
+      const key = s.u+"|"+s.o+"|"+s.c;
+      if(!seen.has(key)){ seen.add(key); next.push(s); }
+    };
+    let completed = false;
+    for(const s of this.states){
+      const opt = this.opts[s.u][s.o];
+      if(opt[s.c] !== ch) continue;
+      const c2 = s.c+1;
+      if(c2 < opt.length){
+        push({u:s.u,o:s.o,c:c2});
+      }else{
+        const u2 = s.u+1;
+        if(u2 >= this.opts.length){ completed = true; }
+        else{
+          this.opts[u2].forEach((_,oi)=>push({u:u2,o:oi,c:0}));
+        }
+      }
+    }
+    if(next.length===0 && !completed) return "miss";
+    this.typed += ch;
+    if(completed){ this.done = true; this.states = []; return "complete"; }
+    this.states = next;
+    return "hit";
+  }
+  remaining(){
+    if(this.done || !this.states.length) return "";
+    const s = this.states[0];
+    let r = this.opts[s.u][s.o].slice(s.c);
+    for(let u=s.u+1; u<this.opts.length; u++) r += this.opts[u][0];
+    return r;
+  }
+}
+
+/* ---------------- audio ---------------- */
+let audioCtx = null;
+let soundOn = true;
+function ac(){
+  if(!audioCtx){
+    try{ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){}
+  }
+  return audioCtx;
+}
+function tone(freq, dur, type="square", vol=0.06, when=0){
+  const ctx = ac(); if(!ctx || !soundOn) return;
+  const t = ctx.currentTime + when;
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+  o.connect(g); g.connect(ctx.destination);
+  o.start(t); o.stop(t+dur+0.02);
+}
+const seKey  = ()=>tone(1350,.04,"square",.04);
+const seMiss = ()=>tone(140,.16,"sawtooth",.08);
+const seWord = ()=>{ tone(880,.09,"triangle",.07); tone(1320,.14,"triangle",.07,.07); };
+const seCombo= ()=>{ tone(1568,.07,"triangle",.06); tone(2093,.1,"triangle",.06,.05); };
+const seWhistle=()=>{ tone(2800,.12,"square",.05); tone(2800,.3,"square",.05,.16); };
+const seGoal = ()=>{ [523,659,784,1047].forEach((f,i)=>tone(f,.24,"triangle",.08,i*.13)); };
+const seStamp= ()=>{ tone(90,.12,"square",.12); tone(60,.18,"square",.1,.02); };
+
+/* ---------------- helpers ---------------- */
+const $ = (id)=>document.getElementById(id);
+const screens = { title:$("titleScreen"), game:$("gameScreen"), result:$("resultScreen") };
+let G = null;
+
+function show(name){
+  Object.values(screens).forEach(s=>s.classList.remove("active"));
+  screens[name].classList.add("active");
+}
+function setAccent(color, dark){
+  document.documentElement.style.setProperty("--accent", color);
+  document.documentElement.style.setProperty("--accent-dark", dark);
+}
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function hexToRgb(h){
+  const n = parseInt(h.slice(1),16);
+  return [(n>>16)&255,(n>>8)&255,n&255];
+}
+function rgbHex(r,g,b){
+  return "#"+[r,g,b].map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,"0")).join("");
+}
+function lerpColor(a,b,t){
+  const A=hexToRgb(a),B=hexToRgb(b);
+  return rgbHex(A[0]+(B[0]-A[0])*t, A[1]+(B[1]-A[1])*t, A[2]+(B[2]-A[2])*t);
+}
+function shade(hex, amt){
+  const [r,g,b]=hexToRgb(hex);
+  return rgbHex(r+amt,g+amt,b+amt);
+}
+
+/* ---------------- scene ---------------- */
+const SVG_NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, text){
+  const e = document.createElementNS(SVG_NS, tag);
+  for(const k in attrs) e.setAttribute(k, attrs[k]);
+  if(text!==undefined) e.textContent = text;
+  return e;
+}
+
+const SKY = {
+  morning:["#7FB2E5","#DCEDF9"],
+  noon:   ["#4E97E0","#C2E1F2"],
+  sunset: ["#7E63A8","#F5B36B"]
+};
+
+function buildScene(svg, n){
+  svg.innerHTML = "";
+  const W=1200, H=800;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+
+  const cols = 4, rows = Math.ceil(n/cols);
+  const panelW = 118, panelH = Math.min(86, Math.floor(430/rows));
+  const bw = cols*panelW;
+  const bx = (W-bw)/2;
+  const groundY = 706;
+  const baseH = 18;
+  const by = groundY - baseH - rows*panelH;
+
+  // --- defs ---
+  const defs = el("defs",{});
+  const grad = el("linearGradient",{id:"skyGrad",x1:"0",y1:"0",x2:"0",y2:"1"});
+  grad.appendChild(el("stop",{id:"skyTop","stop-color":SKY.morning[0],offset:"0"}));
+  grad.appendChild(el("stop",{id:"skyBot","stop-color":SKY.morning[1],offset:"1"}));
+  defs.appendChild(grad);
+  svg.appendChild(defs);
+
+  // --- sky ---
+  svg.appendChild(el("rect",{x:0,y:0,width:W,height:groundY,fill:"url(#skyGrad)"}));
+  const sun = el("g",{id:"sun"});
+  sun.appendChild(el("circle",{id:"sunHalo",r:74,fill:"#FFF3C4",opacity:.35}));
+  sun.appendChild(el("circle",{id:"sunCore",r:42,fill:"#FFE9A0"}));
+  svg.appendChild(sun);
+
+  // clouds
+  const cloudD = "M0 26 Q 8 6 30 10 Q 40 -8 62 4 Q 84 -4 92 14 Q 112 12 110 28 Z";
+  [[.9,120,"c1",70],[ .7,220,"c2",110],[1.15,60,"c3",165]].forEach(([sc,dur,id,y],i)=>{
+    const c = el("g",{class:"cloud",id});
+    c.style.animationDuration = dur+"s";
+    c.style.animationDelay = (-dur*Math.random())+"s";
+    const p = el("path",{d:cloudD,fill:"#FFFFFF",opacity:.85,transform:`translate(0,${y}) scale(${sc*1.6})`});
+    c.appendChild(p);
+    svg.appendChild(c);
+  });
+
+  // distant skyline + bg crane
+  const sky2 = el("g",{opacity:.32,fill:"#33507A"});
+  let sx = -20;
+  const skyH = [120,70,150,95,60,130,85,110,65,140,90,75];
+  skyH.forEach(h=>{
+    const w = 70+Math.random()*70;
+    sky2.appendChild(el("rect",{x:sx,y:groundY-h,width:w,height:h}));
+    sx += w+8;
+  });
+  // bg tower crane
+  const cr = el("g",{fill:"#2A4468",opacity:.5});
+  cr.appendChild(el("rect",{x:150,y:groundY-330,width:10,height:330}));
+  cr.appendChild(el("rect",{x:70,y:groundY-338,width:230,height:8}));
+  cr.appendChild(el("rect",{x:262,y:groundY-330,width:2.5,height:70}));
+  cr.appendChild(el("rect",{x:254,y:groundY-262,width:18,height:12}));
+  sky2.appendChild(cr);
+  svg.appendChild(sky2);
+
+  // --- ground ---
+  svg.appendChild(el("rect",{x:0,y:groundY,width:W,height:H-groundY,fill:"#8E9394"}));
+  svg.appendChild(el("rect",{x:0,y:groundY,width:W,height:7,fill:"#7A7F80"}));
+
+  // safety fence (behind building, visible at both sides)
+  const fence = el("g",{});
+  for(let fx=-10; fx<W; fx+=96){
+    fence.appendChild(el("rect",{x:fx,y:groundY-46,width:88,height:40,fill:"#F2F3F0",stroke:"#C9CCC7","stroke-width":1.5,rx:2}));
+    fence.appendChild(el("polygon",{points:`${fx},${groundY-6} ${fx+24},${groundY-46} ${fx+46},${groundY-46} ${fx+22},${groundY-6}`,fill:"#F08519",opacity:.9}));
+    fence.appendChild(el("rect",{x:fx+40,y:groundY-6,width:8,height:6,fill:"#9AA0A0"}));
+  }
+  svg.appendChild(fence);
+
+  // --- building ---
+  const bld = el("g",{id:"building"});
+  // shadow
+  bld.appendChild(el("ellipse",{cx:W/2,cy:groundY+16,rx:bw*0.62,ry:16,fill:"#000",opacity:.16}));
+  // side depth
+  bld.appendChild(el("rect",{x:bx+bw,y:by-6,width:20,height:rows*panelH+baseH+6,fill:"#8F8A80"}));
+  // parapet
+  bld.appendChild(el("rect",{x:bx-12,y:by-24,width:bw+44,height:24,fill:"#5A626B",rx:3}));
+  bld.appendChild(el("rect",{x:bx+bw-70,y:by-46,width:52,height:24,fill:"#6E7681",rx:2}));
+  // base
+  bld.appendChild(el("rect",{x:bx-6,y:groundY-baseH,width:bw+32,height:baseH,fill:"#6E6961"}));
+
+  // panels
+  G.panels = [];
+  const doorIdx = (rows-1)*cols + 1;
+  for(let i=0;i<n;i++){
+    const r = Math.floor(i/cols), c = i%cols;
+    const px = bx + c*panelW, py = by + r*panelH;
+    const g = el("g",{});
+    // 劣化した未塗装壁
+    const dirty = shade("#C7C1B7", (i*17)%13 - 6);
+    g.appendChild(el("rect",{x:px,y:py,width:panelW,height:panelH,fill:dirty}));
+    // 汚れスジ
+    g.appendChild(el("rect",{x:px+12+(i*31)%60,y:py,width:7,height:panelH*.8,fill:"#847E72",opacity:.28}));
+    g.appendChild(el("rect",{x:px+panelW-30-(i*13)%40,y:py+panelH*.15,width:4,height:panelH*.7,fill:"#847E72",opacity:.2}));
+    // クラック
+    if(i%4===2){
+      g.appendChild(el("path",{d:`M ${px+18} ${py+10} l 14 16 l -6 12 l 12 18`,stroke:"#6E6961","stroke-width":1.6,opacity:.5,fill:"none"}));
+    }
+    // 塗装レイヤー(初期幅0)
+    const paint = el("rect",{x:px,y:py,width:0,height:panelH,fill:"#ccc"});
+    g.appendChild(paint);
+    // 目地ライン
+    g.appendChild(el("rect",{x:px,y:py,width:panelW,height:panelH,fill:"none",stroke:"#000","stroke-opacity":.14,"stroke-width":1.5}));
+    bld.appendChild(g);
+    G.panels.push({x:px,y:py,w:panelW,h:panelH,paint,row:r,col:c});
+  }
+
+  // windows & door (塗装レイヤーの上)
+  for(let i=0;i<n;i++){
+    const p = G.panels[i];
+    if(i===doorIdx){
+      const dw=46,dh=p.h*0.82;
+      bld.appendChild(el("rect",{x:p.x+p.w/2-dw/2,y:p.y+p.h-dh,width:dw,height:dh,fill:"#4A4E55",rx:2}));
+      bld.appendChild(el("rect",{x:p.x+p.w/2-dw/2+5,y:p.y+p.h-dh+6,width:dw-10,height:dh*.45,fill:"#9FC4D8",opacity:.85}));
+      bld.appendChild(el("circle",{cx:p.x+p.w/2+dw/2-9,cy:p.y+p.h-dh/2,r:2.6,fill:"#D8D8D8"}));
+    }else if((p.row + p.col*2) % 3 !== 0){
+      const ww=52,wh=Math.min(40,p.h*0.5);
+      const wx=p.x+p.w/2-ww/2, wy=p.y+p.h/2-wh/2;
+      bld.appendChild(el("rect",{x:wx-3,y:wy-3,width:ww+6,height:wh+6,fill:"#8B8F96",rx:2}));
+      bld.appendChild(el("rect",{x:wx,y:wy,width:ww,height:wh,fill:"#A9CBDD"}));
+      bld.appendChild(el("rect",{x:wx,y:wy,width:ww/2-1,height:wh,fill:"#C2DEEC",opacity:.7}));
+      bld.appendChild(el("rect",{x:wx+ww/2-1,y:wy,width:2,height:wh,fill:"#8B8F96"}));
+      bld.appendChild(el("rect",{x:wx-3,y:wy+wh+3,width:ww+6,height:4,fill:"#7C818A"}));
+    }
+  }
+  svg.appendChild(bld);
+
+  // active panel outline
+  svg.appendChild(el("rect",{id:"activeOutline",class:"active-panel",x:0,y:0,width:panelW,height:panelH,rx:3}));
+
+  // --- scaffold (手前) ---
+  const scf = el("g",{id:"scaffold"});
+  const sTop = by-40, sBot = groundY;
+  for(let c=0;c<=cols;c++){
+    const x = bx + c*panelW + (c===0?-16:(c===cols?16:0));
+    scf.appendChild(el("rect",{x:x-3.5,y:sTop,width:7,height:sBot-sTop,fill:"#77808A"}));
+    scf.appendChild(el("rect",{x:x-3.5,y:sTop,width:2.2,height:sBot-sTop,fill:"#9AA3AD"}));
+  }
+  for(let r=0;r<=rows;r++){
+    const y = by + r*panelH;
+    scf.appendChild(el("rect",{x:bx-20,y:y-3,width:bw+40,height:5,fill:"#77808A"}));
+    // 足場板
+    scf.appendChild(el("rect",{x:bx-20,y:y-11,width:bw+40,height:8,fill:"#B98A4E",rx:1.5}));
+    scf.appendChild(el("rect",{x:bx-20,y:y-11,width:bw+40,height:2.5,fill:"#D2A76B"}));
+    for(let c=0;c<=cols;c++){
+      const x = bx + c*panelW + (c===0?-16:(c===cols?16:0));
+      scf.appendChild(el("circle",{cx:x,cy:y,r:5,fill:"#5B636D"}));
+    }
+  }
+  // 昇降はしご
+  const lx = bx+bw+26;
+  scf.appendChild(el("rect",{x:lx,y:sTop+20,width:5,height:sBot-sTop-20,fill:"#8A929B"}));
+  scf.appendChild(el("rect",{x:lx+26,y:sTop+20,width:5,height:sBot-sTop-20,fill:"#8A929B"}));
+  for(let y=sTop+34;y<sBot;y+=26){
+    scf.appendChild(el("rect",{x:lx,y,width:31,height:4,fill:"#8A929B"}));
+  }
+  // 現場シート看板
+  scf.appendChild(el("rect",{x:bx-20,y:sTop-32,width:150,height:26,fill:"#1E8A4C",rx:3,id:"siteSign"}));
+  scf.appendChild(el("text",{x:bx+55,y:sTop-13,"text-anchor":"middle","font-size":15,"font-weight":900,fill:"#fff",id:"siteSignText"},"塗装工事中"));
+  svg.appendChild(scf);
+
+  // paint bucket + cones (前景小物)
+  const props = el("g",{});
+  props.appendChild(el("rect",{x:bx-70,y:groundY-30,width:34,height:30,fill:"#DCDCD4",rx:3}));
+  props.appendChild(el("ellipse",{cx:bx-53,cy:groundY-30,rx:17,ry:5,fill:"#B9B9AE"}));
+  props.appendChild(el("ellipse",{id:"bucketPaint",cx:bx-53,cy:groundY-30,rx:13,ry:3.6,fill:"#1E8A4C"}));
+  [bx+bw+70, bx+bw+120].forEach(cx=>{
+    props.appendChild(el("polygon",{points:`${cx},${groundY-38} ${cx+13},${groundY} ${cx-13},${groundY}`,fill:"#F06519"}));
+    props.appendChild(el("rect",{x:cx-9,y:groundY-18,width:18,height:6,fill:"#fff"}));
+    props.appendChild(el("rect",{x:cx-16,y:groundY-2,width:32,height:4,fill:"#D85A14"}));
+  });
+  svg.appendChild(props);
+
+  // --- painter ---
+  const painter = el("g",{id:"painter"});
+  painter.appendChild(el("text",{y:0,"text-anchor":"middle","font-size":40},"👷"));
+  const roller = el("g",{id:"handRoller"});
+  roller.appendChild(el("rect",{x:14,y:-26,width:6,height:22,fill:"#8A929B",rx:2}));
+  roller.appendChild(el("rect",{x:6,y:-36,width:24,height:11,rx:5,fill:"#1E8A4C",id:"rollerHead"}));
+  painter.appendChild(roller);
+  svg.appendChild(painter);
+
+  G.geo = {W,H,cols,rows,panelW,panelH,bx,by,bw,groundY};
+  updateSky(0);
+  placePainter(0,false);
+  highlightPanel(0);
+}
+
+function panelPos(i){
+  const g = G.geo;
+  const r = Math.floor(i/g.cols), c = i%g.cols;
+  return {x:g.bx+c*g.panelW, y:g.by+r*g.panelH, cx:g.bx+c*g.panelW+g.panelW/2, row:r};
+}
+function placePainter(i, animate){
+  const svg = $("sceneSvg");
+  const painter = svg.querySelector("#painter");
+  if(!painter) return;
+  const g = G.geo;
+  const idx = Math.min(i, G.words.length-1);
+  const p = panelPos(idx);
+  const tx = p.cx + (idx%2? 30:-30);
+  const ty = g.by + (p.row+1)*g.panelH - 13; // 足場板の上
+  const from = painter._pos || [tx,ty];
+  painter._pos = [tx,ty];
+  if(animate && !G.reduced){
+    const t0 = performance.now(), dur = 420;
+    const step=(now)=>{
+      const t=Math.min(1,(now-t0)/dur);
+      const e=1-Math.pow(1-t,3);
+      const cx=from[0]+(tx-from[0])*e, cy=from[1]+(ty-from[1])*e;
+      const hop = Math.sin(t*Math.PI*2)*4;
+      painter.setAttribute("transform",`translate(${cx},${cy-hop})`);
+      if(t<1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }else{
+    painter.setAttribute("transform",`translate(${tx},${ty})`);
+  }
+}
+function highlightPanel(i){
+  const o = $("sceneSvg").querySelector("#activeOutline");
+  if(!o) return;
+  if(i>=G.words.length){ o.style.display="none"; return; }
+  const p = panelPos(i);
+  o.setAttribute("x",p.x+3); o.setAttribute("y",p.y+3);
+  o.setAttribute("width",G.geo.panelW-6); o.setAttribute("height",G.geo.panelH-6);
+}
+function panelColor(i){
+  const w = G.words[i];
+  if(G.modeKey==="iro" && w.hex) return w.hex;
+  return shade(G.M.color, ((i*23)%15)-7);
+}
+function paintPanel(i){
+  const p = G.panels[i];
+  const color = panelColor(i);
+  p.paint.setAttribute("fill", color);
+  // bucket color = 今の塗料
+  const bucket = $("sceneSvg").querySelector("#bucketPaint");
+  const head = $("sceneSvg").querySelector("#rollerHead");
+  const nextColor = (i+1<G.words.length)? panelColor(i+1) : color;
+  if(bucket) bucket.setAttribute("fill", nextColor);
+  if(head) head.setAttribute("fill", nextColor);
+  if(G.reduced){ p.paint.setAttribute("width", p.w); splat(i,color); return; }
+  // ローラー掃引アニメ
+  const t0 = performance.now(), dur = 300;
+  const step=(now)=>{
+    const t=Math.min(1,(now-t0)/dur);
+    const e=1-Math.pow(1-t,2);
+    p.paint.setAttribute("width", p.w*e);
+    if(t<1) requestAnimationFrame(step);
+    else splat(i,color);
+  };
+  requestAnimationFrame(step);
+}
+function splat(i,color){
+  const svg = $("sceneSvg");
+  const p = G.panels[i];
+  const cx = p.x+p.w/2, cy = p.y+p.h/2;
+  for(let k=0;k<7;k++){
+    const dot = el("circle",{cx,cy,r:3+Math.random()*4,fill:color,opacity:.95});
+    svg.appendChild(dot);
+    const ang = Math.random()*Math.PI*2, dist = 26+Math.random()*44;
+    dot.animate([
+      {transform:"translate(0,0)",opacity:.95},
+      {transform:`translate(${Math.cos(ang)*dist}px,${Math.sin(ang)*dist-10}px)`,opacity:0}
+    ],{duration:430+Math.random()*180,easing:"cubic-bezier(.2,.7,.4,1)"}).onfinish=()=>dot.remove();
+  }
+}
+function updateSky(p){
+  const svg = $("sceneSvg");
+  const top = $("skyTop") || svg.querySelector("#skyTop");
+  const bot = svg.querySelector("#skyBot");
+  if(!top||!bot) return;
+  let a,b,t;
+  if(p<0.5){ a=SKY.morning;b=SKY.noon;t=p*2; }
+  else{ a=SKY.noon;b=SKY.sunset;t=(p-.5)*2; }
+  top.setAttribute("stop-color", lerpColor(a[0],b[0],t));
+  bot.setAttribute("stop-color", lerpColor(a[1],b[1],t));
+  const sun = svg.querySelector("#sun");
+  const sx = 110 + 980*p;
+  const sy = 330 - Math.sin(p*Math.PI)*215;
+  sun.setAttribute("transform",`translate(${sx},${sy})`);
+  const core = svg.querySelector("#sunCore"), halo = svg.querySelector("#sunHalo");
+  core.setAttribute("fill", lerpColor("#FFE9A0","#FF9E4A",p));
+  halo.setAttribute("fill", lerpColor("#FFF3C4","#FFB877",p));
+}
+
+/* ---------------- game flow ---------------- */
+function startGame(modeKey){
+  const M = MODES[modeKey];
+  setAccent(M.color, M.colorDark);
+
+  const pool = M.ordered ? M.words.slice() : shuffle(M.words).slice(0, M.count);
+  const words = pool.slice(0, M.count);
+
+  G = {
+    modeKey, M, words,
+    idx: 0, tw: null,
+    score: 0, combo: 0, maxCombo: 0,
+    hits: 0, misses: 0,
+    startTime: 0, playing: false,
+    panels: [], geo: null,
+    reduced: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  };
+
+  buildScene($("sceneSvg"), words.length);
+  const sign = $("sceneSvg").querySelector("#siteSign");
+  if(sign) sign.setAttribute("fill", M.color);
+
+  $("bbLine").textContent = M.line + "（" + M.name + "）";
+  $("hudProgT").textContent = `/ ${words.length} 面`;
+  $("kankoStamp").style.display = "none";
+
+  updateStats();
+  loadWord();
+  show("game");
+
+  // カウントダウン「ご安全に！」
+  G.playing = false;
+  const cd = $("countdown"), num = $("cdNum"), saf = $("cdSafety");
+  cd.style.display = "flex";
+  saf.style.display = "block";
+  num.textContent = "";
+  seWhistle();
+  let n = 4;
+  const timer = setInterval(()=>{
+    n--;
+    if(n===3){ saf.style.display="none"; }
+    if(n<=0){
+      clearInterval(timer);
+      cd.style.display = "none";
+      G.playing = true;
+      G.startTime = performance.now();
+      focusMobile();
+    }else if(n<=3){
+      num.textContent = n;
+      num.style.animation="none"; void num.offsetWidth; num.style.animation="";
+      tone(660,.1,"triangle",.06);
+    }
+  }, 850);
+}
+
+function loadWord(){
+  const w = G.words[G.idx];
+  G.tw = new TypingWord(w.y);
+
+  $("bbNo").textContent = `No. ${G.idx+1} / ${G.words.length}`;
+  $("bbCat").textContent = w.c || G.M.name;
+  $("bbKanji").textContent = w.k;
+  $("bbKanji").style.animation="none"; void $("bbKanji").offsetWidth; $("bbKanji").style.animation="";
+  $("bbKana").textContent = w.y;
+
+  const sw = $("bbSwatch");
+  if(w.hex){ sw.style.display="inline-block"; sw.style.background = w.hex; }
+  else sw.style.display="none";
+
+  const next = G.words[G.idx+1];
+  $("bbNext").textContent = next ? ("次の作業：" + next.k) : "次の作業：完工検査";
+
+  highlightPanel(G.idx);
+  renderRomaji();
+  updateStats();
+}
+
+function renderRomaji(miss){
+  const r = $("bbRomaji");
+  r.innerHTML = `<span class="done"></span><span class="caret"></span><span class="rest"></span>`;
+  r.querySelector(".done").textContent = G.tw.typed;
+  r.querySelector(".rest").textContent = G.tw.remaining();
+  if(miss){
+    r.classList.add("missflash");
+    setTimeout(()=>r.classList.remove("missflash"), 170);
+  }
+}
+
+function updateStats(){
+  $("hudProg").textContent = Math.min(G.idx+1, G.words.length);
+  $("hudCombo").querySelector(".v").textContent = G.combo;
+  const elapsed = G.playing ? (performance.now()-G.startTime)/60000 : 0;
+  const wpm = elapsed>0 ? Math.round(G.hits/elapsed) : 0;
+  $("hudWpm").textContent = isFinite(wpm)?wpm:0;
+}
+
+const COMBO_MSG = {
+  10:"ナイス刷毛さばき！", 20:"ムラなし上々！", 30:"親方も唸る速さ！",
+  40:"もはや匠の域や！", 50:"伝説の職人爆誕！", 60:"塗装神降臨！！"
+};
+function comboToast(n){
+  const msg = COMBO_MSG[n] || (n%10===0 && n>60 ? n+"コンボ！手が見えへん！" : null);
+  if(!msg) return;
+  const d = document.createElement("div");
+  d.className = "combo-toast";
+  d.textContent = msg;
+  $("gameScreen").appendChild(d);
+  setTimeout(()=>d.remove(), 1550);
+}
+
+function handleKey(ch){
+  if(!G || !G.playing) return;
+  const res = G.tw.type(ch);
+  if(res==="miss"){
+    G.misses++;
+    G.combo = 0;
+    seMiss();
+    $("wordCard").classList.remove("shake"); void $("wordCard").offsetWidth;
+    $("wordCard").classList.add("shake");
+    renderRomaji(true);
+    updateStats();
+    return;
+  }
+  if(res==="hit" || res==="complete"){
+    G.hits++;
+    G.combo++;
+    if(G.combo>G.maxCombo) G.maxCombo = G.combo;
+    G.score += 10 + Math.floor(G.combo/5)*2;
+    if(G.combo>0 && G.combo%10===0){ seCombo(); pulseCombo(); comboToast(G.combo); }
+    else seKey();
+  }
+  if(res==="complete"){
+    G.score += 50;
+    seWord();
+    const done = G.idx;
+    paintPanel(done);
+    camShake();
+    G.idx++;
+    updateSky(G.idx / G.words.length);
+    if(G.idx >= G.words.length){
+      G.playing = false;
+      highlightPanel(G.idx);
+      setTimeout(finale, 450);
+      return;
+    }
+    placePainter(G.idx, true);
+    loadWord();
+  }else{
+    renderRomaji();
+    updateStats();
+  }
+}
+
+function camShake(){
+  const w = $("sceneWrap");
+  w.classList.remove("shake"); void w.offsetWidth;
+  w.classList.add("shake");
+}
+function pulseCombo(){
+  const c = $("hudCombo");
+  c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop");
+  setTimeout(()=>c.classList.remove("pop"),150);
+}
+
+/* 完工演出: 足場が消えて建物お披露目 → 完工スタンプ */
+function finale(){
+  const svg = $("sceneSvg");
+  const scf = svg.querySelector("#scaffold");
+  const painter = svg.querySelector("#painter");
+  seGoal();
+  [scf,painter].forEach(elm=>{
+    if(!elm) return;
+    if(G.reduced){ elm.style.opacity = 0; return; }
+    elm.animate([{opacity:1},{opacity:0}],{duration:900,fill:"forwards"});
+  });
+  setTimeout(()=>{
+    $("kankoStamp").style.display = "block";
+    seStamp();
+    confetti();
+  }, 950);
+  setTimeout(finishGame, 2350);
+}
+
+function finishGame(){
+  const elapsedMs = performance.now()-G.startTime;
+  const min = elapsedMs/60000;
+  const wpm = min>0 ? Math.round(G.hits/min) : 0;
+  const total = G.hits + G.misses;
+  const acc = total>0 ? Math.round(G.hits/total*1000)/10 : 100;
+
+  let rank, comment;
+  if(wpm>=350 && acc>=97){ rank="匠";   comment="完璧な仕事や。もう指が刷毛より速い。この建物、一生モンの仕上がりやで。"; }
+  else if(wpm>=250 && acc>=93){ rank="親方"; comment="現場を任せられる腕や。段取り良し、手際良し。ええ仕事しとる！"; }
+  else if(wpm>=150 && acc>=85){ rank="職人"; comment="安定した仕事ぶりや。三度塗りの精神で、次はもう一段速く。"; }
+  else{ rank="見習い"; comment="まずは養生から。何事も下地が大事や。焦らず数をこなしていこ。"; }
+
+  const d = new Date();
+  $("rpDate").textContent = `検査日：${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;
+  $("rpMode").textContent = `工事内容：${G.M.name}`;
+  $("rpScore").textContent = G.score.toLocaleString();
+  $("rpWpm").innerHTML = wpm + "<small>WPM</small>";
+  $("rpAcc").innerHTML = acc + "<small>%</small>";
+  $("rpCombo").innerHTML = G.maxCombo + "<small>コンボ</small>";
+  $("rpMiss").innerHTML = G.misses + "<small>回</small>";
+  $("rpTime").innerHTML = (elapsedMs/1000).toFixed(1) + "<small>秒</small>";
+  $("rpPass").textContent = (rank==="見習い") ? "条件付き合格" : "合格";
+  $("rpComment").textContent = "検査員コメント：" + comment;
+  $("rpRank").textContent = rank;
+  $("rpRank").style.fontSize = rank.length>=3 ? "26px" : "38px";
+
+  show("result");
+  setTimeout(seStamp, 380);
+  if(rank==="匠" || rank==="親方") confetti();
+}
+
+function confetti(){
+  const colors = ["#F08519","#1E8A4C","#2C6FB8","#8A4C9E","#FFD34E","#fff"];
+  for(let i=0;i<70;i++){
+    const d = document.createElement("div");
+    d.className = "confetti";
+    d.style.left = Math.random()*100 + "vw";
+    d.style.background = colors[Math.floor(Math.random()*colors.length)];
+    d.style.animationDuration = (2.2+Math.random()*2.2)+"s";
+    d.style.animationDelay = (Math.random()*0.9)+"s";
+    d.style.borderRadius = Math.random()<0.5?"50%":"2px";
+    document.body.appendChild(d);
+    setTimeout(()=>d.remove(), 5600);
+  }
+}
+
+function quitToTitle(){
+  G = null;
+  show("title");
+}
+
+/* ---------------- input ---------------- */
+document.addEventListener("keydown",(e)=>{
+  ac();
+  if(screens.title.classList.contains("active")){
+    if(["1","2","3","4"].includes(e.key)){
+      const map = {"1":"koutei","2":"yougo","3":"iro","4":"craft"};
+      startGame(map[e.key]);
+      e.preventDefault();
+    }
+    return;
+  }
+  if(screens.result.classList.contains("active")){
+    if(e.key==="Enter"){ startGame(G.modeKey); e.preventDefault(); }
+    if(e.key==="Escape"){ quitToTitle(); }
+    return;
+  }
+  if(screens.game.classList.contains("active")){
+    if(e.key==="Escape"){ quitToTitle(); return; }
+    if(e.key.length===1 && /^[a-zA-Z\-]$/.test(e.key)){
+      handleKey(e.key.toLowerCase());
+      e.preventDefault();
+    }
+  }
+});
+
+const mob = $("mobileInput");
+function focusMobile(){
+  if("ontouchstart" in window){ mob.value=""; mob.focus(); }
+}
+mob.addEventListener("input",()=>{
+  const v = mob.value;
+  if(v){
+    const ch = v[v.length-1].toLowerCase();
+    if(/^[a-z\-]$/.test(ch)) handleKey(ch);
+  }
+  mob.value = "";
+});
+$("gameScreen").addEventListener("touchstart",()=>focusMobile());
+
+document.querySelectorAll(".mode-card").forEach(btn=>{
+  btn.addEventListener("click",()=>{ ac(); startGame(btn.dataset.mode); });
+});
+$("btnRetry").addEventListener("click",()=>startGame(G.modeKey));
+$("btnBack").addEventListener("click",quitToTitle);
+
+$("soundBtn").addEventListener("click",()=>{
+  soundOn = !soundOn;
+  $("soundBtn").textContent = soundOn ? "🔊" : "🔇";
+});
+
+setInterval(()=>{ if(G && G.playing) updateStats(); }, 1000);
+</script>
+</body>
+</html>
