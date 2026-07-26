@@ -565,9 +565,209 @@ body.theme-it .gcross::before,body.theme-it .gcross::after{background:#22D3EE;}
 .rp-table td.v.big{font-size:23px;color:#1a1a1a;}
 .rp-pass b{color:#1E8A4C;letter-spacing:.1em;}
 
-@media(prefers-reduced-motion:reduce){
-  *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;}
-  .cloud{animation:none;}
+/* ==================== TITLE v4 : 起動演出＆ライブ背景 ==================== */
+#titleScreen{
+  background:
+    repeating-linear-gradient(0deg, rgba(130,175,255,.045) 0 1px, transparent 1px 30px),
+    repeating-linear-gradient(90deg, rgba(130,175,255,.045) 0 1px, transparent 1px 30px),
+    repeating-linear-gradient(0deg, rgba(130,175,255,.08) 0 1px, transparent 1px 150px),
+    repeating-linear-gradient(90deg, rgba(130,175,255,.08) 0 1px, transparent 1px 150px),
+    linear-gradient(180deg,#0A1426 0%, #0E1B33 60%, #12233E 100%);
+}
+#fxCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;}
+.t-vignette{
+  position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:
+    radial-gradient(900px 560px at 18% 88%, rgba(240,133,25,var(--ambK,.16)), transparent 60%),
+    radial-gradient(900px 560px at 82% 12%, rgba(34,211,238,var(--ambIT,.13)), transparent 60%),
+    radial-gradient(140% 100% at 50% 50%, transparent 55%, rgba(3,7,15,.6) 100%);
+  transition:background .4s;
+}
+#titleScreen[data-hover="kenchiku"] .t-vignette{--ambK:.34;--ambIT:.06;}
+#titleScreen[data-hover="it"] .t-vignette{--ambK:.06;--ambIT:.3;}
+
+/* --- タイトル入場（ブート完了で発火） --- */
+.tch{display:inline-block;opacity:0;}
+.booted .tch{
+  animation:tchIn .5s cubic-bezier(.2,1.4,.4,1) both;
+  animation-delay:calc(.15s + var(--i)*.075s);
+}
+@keyframes tchIn{
+  0%{opacity:0;transform:translateY(-46px) scale(1.5) rotate(-6deg);filter:blur(4px);}
+  62%{opacity:1;transform:translateY(4px) scale(.97) rotate(0);filter:blur(0);}
+  100%{opacity:1;transform:none;}
+}
+.title-wrap{animation:tFloat 6s ease-in-out infinite;}
+@keyframes tFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
+h1.game-title{overflow:hidden;padding:.08em .1em;margin:-.08em -.1em;}
+.booted h1.game-title::after{
+  content:"";position:absolute;top:0;bottom:0;left:-30%;width:26%;
+  background:linear-gradient(105deg, transparent, rgba(255,255,255,.34), transparent);
+  transform:skewX(-18deg);
+  animation:tShine 4.6s ease-in-out 1.4s infinite;
+}
+@keyframes tShine{0%{left:-30%;}28%{left:120%;}100%{left:120%;}}
+#swashFill{transform-origin:6px 38px;transform:scaleX(0);}
+.booted #swashFill{animation:swashIn .7s cubic-bezier(.3,.9,.3,1) .5s both;}
+@keyframes swashIn{from{transform:scaleX(0);}to{transform:scaleX(1);}}
+#swashLine{stroke-dasharray:420;stroke-dashoffset:420;}
+.booted #swashLine{animation:swashLine .8s ease .55s both;}
+@keyframes swashLine{to{stroke-dashoffset:0;}}
+.title-badge{opacity:0;}
+.booted .title-badge{animation:badgeIn .8s ease .1s both;}
+@keyframes badgeIn{from{opacity:0;letter-spacing:.9em;}to{opacity:1;letter-spacing:.4em;}}
+.title-sub,.hazard-bar{opacity:0;}
+.booted .title-sub{animation:fadeUp .6s ease .75s both;}
+.booted .hazard-bar{animation:fadeUp .6s ease .85s both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+
+/* --- ジャンルカード v4：ダークガラス＋ジオラマ＋3Dチルト --- */
+.genre-grid{max-width:880px;perspective:1100px;z-index:2;}
+.genre-card{
+  --rx:0deg;--ry:0deg;
+  min-height:320px;padding:18px 20px 18px;border-radius:18px;color:#E8F1FF;
+  transform:rotateX(var(--rx)) rotateY(var(--ry)) translateY(0);
+  transform-style:preserve-3d;will-change:transform;
+  transition:transform .16s ease-out, box-shadow .25s ease;
+  opacity:0;
+}
+.booted .genre-card{opacity:1;animation:cardIn .6s cubic-bezier(.2,.9,.3,1.15) backwards;}
+.booted #gcK{animation-delay:1s;}
+.booted #gcIT{animation-delay:1.14s;}
+@keyframes cardIn{from{opacity:0;transform:translateY(46px) scale(.92);}to{opacity:1;transform:none;}}
+.genre-card:hover,.genre-card:focus-visible{transform:rotateX(var(--rx)) rotateY(var(--ry)) translateY(-8px);}
+#gcK{
+  background:
+    radial-gradient(560px 300px at 14% 110%, rgba(240,133,25,.2), transparent 60%),
+    linear-gradient(165deg,#101B31 0%,#131F3A 100%);
+  box-shadow:0 20px 46px rgba(0,0,0,.55), inset 0 0 0 1.5px rgba(240,165,25,.36);
+  color:#F3ECDF;
+}
+#gcK::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:9px;border-radius:0 0 16px 16px;
+  background:repeating-linear-gradient(-45deg,#F0A519 0 14px,#1A2233 14px 28px);
+}
+#gcK:hover{box-shadow:0 30px 64px rgba(240,133,25,.35), inset 0 0 0 1.5px rgba(240,165,25,.7);}
+#gcK .gt{color:#FFC46B;text-shadow:0 0 20px rgba(240,133,25,.35);}
+#gcIT:hover{box-shadow:0 30px 64px rgba(34,211,238,.32), inset 0 0 0 1.5px rgba(34,211,238,.75);}
+.genre-card .gkey{
+  top:12px;left:14px;right:auto;width:26px;height:26px;display:flex;align-items:center;justify-content:center;
+  font-size:13px;border-radius:7px;padding:0;letter-spacing:0;
+  background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.3);color:#fff;
+}
+#gcIT .gkey{background:rgba(34,211,238,.14);border-color:rgba(34,211,238,.5);color:#7FE7FA;}
+.genre-card .glare{
+  position:absolute;inset:0;border-radius:18px;pointer-events:none;opacity:0;transition:opacity .25s;
+  background:radial-gradient(320px 220px at var(--gx,50%) var(--gy,50%), rgba(255,255,255,.14), transparent 60%);
+}
+.genre-card:hover .glare{opacity:1;}
+.genre-card .dio{
+  display:block;width:100%;height:146px;margin:6px 0 4px;
+  border-radius:12px;background:rgba(6,12,24,.55);
+  border:1px solid rgba(130,175,255,.16);
+}
+#gcIT .dio{border-color:rgba(34,211,238,.25);}
+.genre-card .gt{display:flex;align-items:center;gap:10px;font-size:25px;margin-top:8px;}
+.genre-card .gt .gi{font-size:26px;}
+.genre-card .ge{color:#7C8FAD;}
+#gcIT .ge{color:#5E86A8;}
+.genre-card .gs{color:#B9C6DC;min-height:3.4em;}
+#gcIT .gs{color:#A9BEDC;}
+.genre-card .gfield{
+  margin-top:10px;padding-top:10px;border-top:1px dashed rgba(140,170,220,.28);
+  font-size:10.5px;font-weight:900;letter-spacing:.14em;color:#8FA5C8;
+  font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+#gcK .gfield{color:#F0A519;}
+#gcIT .gfield{color:#7FE7FA;}
+
+/* --- ジオラマ：建築 --- */
+.dp{transform-box:fill-box;transform-origin:left center;animation:dpLoop 11s linear infinite;animation-delay:calc(var(--i)*.9s);transform:scaleX(0);}
+@keyframes dpLoop{
+  0%{transform:scaleX(0);opacity:1;}
+  4.5%{transform:scaleX(1);opacity:1;}
+  86%{transform:scaleX(1);opacity:1;}
+  93%{transform:scaleX(1);opacity:0;}
+  100%{transform:scaleX(0);opacity:0;}
+}
+.craneJib{transform-origin:237px 31px;animation:jibSway 7s ease-in-out infinite;}
+@keyframes jibSway{0%,100%{transform:rotate(-2.4deg);}50%{transform:rotate(2.4deg);}}
+.craneHook{animation:hookBob 2.6s ease-in-out infinite;}
+@keyframes hookBob{0%,100%{transform:translateY(0);}50%{transform:translateY(6px);}}
+.craneWire{transform-origin:200px 35px;animation:wireBob 2.6s ease-in-out infinite;}
+@keyframes wireBob{0%,100%{transform:scaleY(1);}50%{transform:scaleY(1.19);}}
+.dio .beacon{animation:beacon 2.2s ease-in-out infinite;}
+.dspark{animation:sparkUp 1.7s ease-out infinite;animation-delay:calc(var(--i)*.55s);}
+@keyframes sparkUp{0%{transform:translateY(0);opacity:0;}15%{opacity:1;}100%{transform:translateY(-30px);opacity:0;}}
+
+/* --- ジオラマ：IT --- */
+.dlink{stroke-dasharray:6 9;animation:linkflow 1.35s linear infinite;}
+.dnode{fill:#0F1B33;stroke:#2B4066;stroke-width:1.6;animation:dnodeP 2.6s ease-in-out infinite;animation-delay:calc(var(--i)*.24s);}
+@keyframes dnodeP{0%,100%{fill:#0F1B33;stroke:#2B4066;}45%{fill:#22D3EE;stroke:#7FE7FA;}}
+.dcore{transform-box:fill-box;transform-origin:center;animation:coreBreath 3.2s ease-in-out infinite;}
+@keyframes coreBreath{0%,100%{transform:scale(1);opacity:.4;}50%{transform:scale(1.25);opacity:.85;}}
+.dglyph{font-family:ui-monospace,Menlo,monospace;animation:glyphUp 4.4s linear infinite;animation-delay:calc(var(--i)*1.4s);opacity:0;}
+@keyframes glyphUp{0%{transform:translateY(0);opacity:0;}12%{opacity:.8;}80%{opacity:.4;}100%{transform:translateY(-116px);opacity:0;}}
+
+/* --- タイプ式ヒント行 --- */
+.th-line{
+  font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  font-size:12.5px;color:#9FB4D6;letter-spacing:.1em;min-height:1.6em;
+  opacity:0;
+}
+.booted .th-line{animation:fadeUp .5s ease 1.5s both;}
+.th-prompt{color:#7FE7FA;font-weight:800;}
+.th-caret{
+  display:inline-block;width:8px;height:1.15em;background:#F0A519;margin-left:4px;
+  vertical-align:text-bottom;animation:blink 1s steps(1) infinite;
+}
+
+/* --- ブート演出 --- */
+#bootOverlay{
+  position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;
+  background:
+    repeating-linear-gradient(0deg, rgba(34,211,238,.03) 0 1px, transparent 1px 3px),
+    radial-gradient(900px 600px at 50% 40%, #0B1730, #050A14 75%);
+  transition:opacity .45s ease;
+}
+#bootOverlay.off{opacity:0;pointer-events:none;}
+.boot-box{width:min(560px,88%);}
+#bootLog{
+  font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  font-size:13.5px;line-height:2;color:#7FE7FA;min-height:12em;margin:0 0 14px;
+  text-shadow:0 0 12px rgba(34,211,238,.35);white-space:pre-wrap;
+}
+.boot-bar{
+  height:10px;border:1px solid rgba(34,211,238,.4);border-radius:3px;overflow:hidden;
+  background:rgba(34,211,238,.06);
+}
+#bootFill{
+  display:block;height:100%;width:0;
+  background:repeating-linear-gradient(-45deg,#F0A519 0 12px,#22D3EE 12px 24px);
+  transition:width .22s ease;
+}
+.boot-skip{margin-top:12px;font-size:10.5px;color:#54678A;letter-spacing:.2em;text-align:right;}
+
+/* --- ワープ遷移＆サブ画面入場 --- */
+.title-inner.warp{animation:warpOut .38s ease forwards;}
+@keyframes warpOut{to{transform:scale(1.14);opacity:0;filter:blur(8px);}}
+.t-vignette.flash::after{
+  content:"";position:absolute;inset:0;background:var(--accent);
+  animation:vFlash .4s ease forwards;
+}
+@keyframes vFlash{0%{opacity:0;}35%{opacity:.5;}100%{opacity:0;}}
+.screen.bp.active .mode-card,.screen.bp.active .cfg-panel{
+  animation:riseIn .5s cubic-bezier(.2,.85,.3,1.1) both;
+}
+.screen.bp.active .mode-card:nth-child(2){animation-delay:.07s;}
+.screen.bp.active .mode-card:nth-child(3){animation-delay:.14s;}
+.screen.bp.active .mode-card:nth-child(4){animation-delay:.21s;}
+@keyframes riseIn{from{opacity:0;transform:translateY(34px) scale(.95) rotate(var(--tilt,0deg));}to{opacity:1;}}
+
+@media(max-width:640px){
+  .genre-card{min-height:0;}
+  .genre-card .dio{height:120px;}
+  .genre-card .gs{min-height:0;}
 }
 </style>
 </head>
@@ -575,67 +775,119 @@ body.theme-it .gcross::before,body.theme-it .gcross::after{background:#22D3EE;}
 
 <!-- ================= TITLE ================= -->
 <div class="screen active" id="titleScreen">
-  <svg id="craneArt" viewBox="0 0 420 760" aria-hidden="true">
-    <g fill="#0B1830">
-      <rect x="196" y="120" width="30" height="640"/>
-      <rect x="188" y="112" width="46" height="14"/>
-      <rect x="60"  y="86"  width="340" height="16"/>
-      <rect x="30"  y="94"  width="40"  height="30"/>
-      <path d="M211 30 L60 92 L64 104 L211 46 Z"/>
-      <path d="M211 30 L396 92 L392 104 L211 46 Z"/>
-      <rect x="205" y="18" width="12" height="26"/>
-      <rect x="330" y="102" width="3" height="120"/>
-      <rect x="316" y="222" width="30" height="22"/>
-      <path d="M321 244 L341 244 L336 262 L326 262 Z"/>
-    </g>
-    <g stroke="#0B1830" stroke-width="4" opacity=".9">
-      <line x1="200" y1="160" x2="226" y2="210"/><line x1="226" y1="160" x2="200" y2="210"/>
-      <line x1="200" y1="230" x2="226" y2="280"/><line x1="226" y1="230" x2="200" y2="280"/>
-      <line x1="200" y1="300" x2="226" y2="350"/><line x1="226" y1="300" x2="200" y2="350"/>
-      <line x1="200" y1="370" x2="226" y2="420"/><line x1="226" y1="370" x2="200" y2="420"/>
-      <line x1="200" y1="440" x2="226" y2="490"/><line x1="226" y1="440" x2="200" y2="490"/>
-      <line x1="200" y1="510" x2="226" y2="560"/><line x1="226" y1="510" x2="200" y2="560"/>
-      <line x1="200" y1="580" x2="226" y2="630"/><line x1="226" y1="580" x2="200" y2="630"/>
-      <line x1="200" y1="650" x2="226" y2="700"/><line x1="226" y1="650" x2="200" y2="700"/>
-    </g>
-    <circle class="beacon" cx="211" cy="12" r="7" fill="#FF4B3A"/>
-  </svg>
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+  <div class="t-vignette" aria-hidden="true"></div>
 
-  <div class="title-inner">
-    <div class="title-badge">Kyoei Presents</div>
+  <div class="title-inner" id="titleInner">
+    <div class="title-badge">KYOEI PRESENTS</div>
     <div class="title-wrap">
       <svg class="brush-swash" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M6 38 Q 90 16 200 26 T 396 24 L 392 46 Q 260 58 150 50 T 8 52 Z" fill="#F08519" opacity=".92"/>
-        <path d="M6 38 Q 90 16 200 26 T 396 24" stroke="#FFB25A" stroke-width="3" fill="none" opacity=".7"/>
+        <path id="swashFill" d="M6 38 Q 90 16 200 26 T 396 24 L 392 46 Q 260 58 150 50 T 8 52 Z" fill="#F08519" opacity=".92"/>
+        <path id="swashLine" d="M6 38 Q 90 16 200 26 T 396 24" stroke="#FFB25A" stroke-width="3" fill="none" opacity=".7"/>
       </svg>
-      <h1 class="game-title">ぬりタイプ！</h1>
+      <h1 class="game-title" id="gameTitle" aria-label="ぬりタイプ！"><span
+        class="tch" style="--i:0">ぬ</span><span
+        class="tch" style="--i:1">り</span><span
+        class="tch" style="--i:2">タ</span><span
+        class="tch" style="--i:3">イ</span><span
+        class="tch" style="--i:4">プ</span><span
+        class="tch" style="--i:5">！</span></h1>
     </div>
-    <div class="title-sub">建築×IT タイピング ─ 現場でもラボでも指を鍛えろ。</div>
+    <div class="title-sub">建 築 × I T タ イ ピ ン グ ─ 業種を選んで、作業開始。</div>
     <div class="hazard-bar"></div>
 
     <div class="genre-grid">
       <button class="genre-card" id="gcK" data-genre="kenchiku">
-        <span class="gkey">1キー</span>
-        <span class="gi">🏗️</span>
-        <div class="gt">建築現場</div>
-        <div class="ge">CONSTRUCTION SITE</div>
-        <p class="gs">外壁塗装の工程・現場用語・日本の伝統色。1語打つごとに建物が塗り上がる王道の現場フィールド。</p>
-        <span class="gtag">作業指示書 全4種</span>
+        <span class="gkey">1</span>
+        <span class="glare" aria-hidden="true"></span>
+        <svg class="dio" viewBox="0 0 300 150" aria-hidden="true">
+          <line x1="0" y1="140" x2="300" y2="140" stroke="#2A3A5C" stroke-width="2"/>
+          <rect x="24" y="26" width="150" height="114" fill="#111D36" stroke="#2A3A5C" stroke-width="2"/>
+          <g>
+            <rect class="dp" style="--i:0" x="32"  y="34"  width="40" height="28" fill="#F08519"/>
+            <rect class="dp" style="--i:1" x="79"  y="34"  width="40" height="28" fill="#1E8A4C"/>
+            <rect class="dp" style="--i:2" x="126" y="34"  width="40" height="28" fill="#2C6FB8"/>
+            <rect class="dp" style="--i:3" x="32"  y="70"  width="40" height="28" fill="#8A4C9E"/>
+            <rect class="dp" style="--i:4" x="79"  y="70"  width="40" height="28" fill="#D63B2F"/>
+            <rect class="dp" style="--i:5" x="126" y="70"  width="40" height="28" fill="#F08519"/>
+            <rect class="dp" style="--i:6" x="32"  y="106" width="40" height="28" fill="#3AA6A0"/>
+            <rect class="dp" style="--i:7" x="79"  y="106" width="40" height="28" fill="#F0A519"/>
+            <rect class="dp" style="--i:8" x="126" y="106" width="40" height="28" fill="#1E8A4C"/>
+          </g>
+          <g class="dioCrane">
+            <rect x="232" y="34" width="10" height="106" fill="#31435F"/>
+            <g class="craneJib">
+              <rect x="180" y="28" width="110" height="7" fill="#31435F"/>
+              <path d="M237 10 L182 30 L184 36 L237 20 Z" fill="#31435F"/>
+              <rect x="284" y="30" width="14" height="16" fill="#31435F"/>
+              <line class="craneWire" x1="200" y1="35" x2="200" y2="66" stroke="#4A5E80" stroke-width="2"/>
+              <path class="craneHook" d="M196 66 h8 v6 h-8 Z" fill="#F0A519"/>
+            </g>
+            <circle class="beacon" cx="237" cy="8" r="4" fill="#FF4B3A"/>
+          </g>
+          <circle class="dspark" style="--i:0" cx="180" cy="120" r="2.4" fill="#FFB25A"/>
+          <circle class="dspark" style="--i:1" cx="190" cy="128" r="1.8" fill="#F08519"/>
+          <circle class="dspark" style="--i:2" cx="172" cy="132" r="2.0" fill="#FFD34E"/>
+          <path d="M262 140 l6 -12 l6 12 Z" fill="#F08519"/><rect x="264" y="133" width="8" height="2.4" fill="#fff" opacity=".8"/>
+          <path d="M282 140 l6 -12 l6 12 Z" fill="#F08519"/><rect x="284" y="133" width="8" height="2.4" fill="#fff" opacity=".8"/>
+        </svg>
+        <div class="gt"><span class="gi">🏗️</span>建築現場</div>
+        <div class="ge">CONSTRUCTION FIELD</div>
+        <p class="gs">劣化した外壁を、1語打つごとに一面ずつ塗り上げていく。塗装工程・現場用語・日本の伝統色。</p>
+        <div class="gfield">FIELD：外壁塗装 ── ご安全に！</div>
       </button>
+
       <button class="genre-card" id="gcIT" data-genre="it">
-        <span class="gkey">2キー</span>
-        <span class="gi">🤖</span>
-        <div class="gt">ITラボ</div>
-        <div class="ge">AI &amp; DEV LAB</div>
-        <p class="gs">AI・システム開発の必修用語で、打つたびにニューラルネットワークが起動。遊ぶほどIT知識が身につく近未来フィールド。</p>
-        <span class="gtag">AI知識が身につく</span>
+        <span class="gkey">2</span>
+        <span class="glare" aria-hidden="true"></span>
+        <svg class="dio" viewBox="0 0 300 150" aria-hidden="true">
+          <g stroke="#22D3EE" stroke-width="1.4" opacity=".55">
+            <line class="dlink" x1="60" y1="40"  x2="150" y2="30"/>
+            <line class="dlink" style="animation-delay:-.3s" x1="60" y1="40"  x2="150" y2="60"/>
+            <line class="dlink" style="animation-delay:-.6s" x1="60" y1="75"  x2="150" y2="60"/>
+            <line class="dlink" style="animation-delay:-.9s" x1="60" y1="75"  x2="150" y2="90"/>
+            <line class="dlink" style="animation-delay:-.2s" x1="60" y1="110" x2="150" y2="90"/>
+            <line class="dlink" style="animation-delay:-.7s" x1="60" y1="110" x2="150" y2="120"/>
+            <line class="dlink" style="animation-delay:-.4s" x1="150" y1="30"  x2="240" y2="45"/>
+            <line class="dlink" style="animation-delay:-.8s" x1="150" y1="60"  x2="240" y2="45"/>
+            <line class="dlink" style="animation-delay:-.1s" x1="150" y1="60"  x2="240" y2="75"/>
+            <line class="dlink" style="animation-delay:-.5s" x1="150" y1="90"  x2="240" y2="75"/>
+            <line class="dlink" style="animation-delay:-1s"  x1="150" y1="90"  x2="240" y2="105"/>
+            <line class="dlink" style="animation-delay:-.35s" x1="150" y1="120" x2="240" y2="105"/>
+          </g>
+          <g>
+            <circle class="dnode" style="--i:0" cx="60"  cy="40"  r="8"/>
+            <circle class="dnode" style="--i:1" cx="60"  cy="75"  r="8"/>
+            <circle class="dnode" style="--i:2" cx="60"  cy="110" r="8"/>
+            <circle class="dnode" style="--i:3" cx="150" cy="30"  r="8"/>
+            <circle class="dnode" style="--i:4" cx="150" cy="60"  r="8"/>
+            <circle class="dnode" style="--i:5" cx="150" cy="90"  r="8"/>
+            <circle class="dnode" style="--i:6" cx="150" cy="120" r="8"/>
+            <circle class="dnode" style="--i:7" cx="240" cy="45"  r="8"/>
+            <circle class="dnode" style="--i:8" cx="240" cy="75"  r="8"/>
+            <circle class="dnode" style="--i:9" cx="240" cy="105" r="8"/>
+          </g>
+          <circle class="dcore" cx="240" cy="75" r="16" fill="none" stroke="#7FE7FA" stroke-width="1.5" opacity=".5"/>
+          <text class="dglyph" style="--i:0" x="90"  y="140" font-size="11" fill="#3E7FA8">01</text>
+          <text class="dglyph" style="--i:1" x="200" y="145" font-size="10" fill="#3E7FA8">{ }</text>
+          <text class="dglyph" style="--i:2" x="140" y="142" font-size="10" fill="#3E7FA8">&lt;/&gt;</text>
+        </svg>
+        <div class="gt"><span class="gi">🤖</span>ITラボ</div>
+        <div class="ge">AI &amp; SYSTEM DEV LAB</div>
+        <p class="gs">タイピングでニューラルネットを構築せよ。開発工程・AI用語・プログラミング・インフラ。</p>
+        <div class="gfield">FIELD：AI / SYSTEM DEV ── Hello, World.</div>
       </button>
     </div>
 
-    <p class="title-note">
-      フィールドを選べ！ クリック or <kbd>1</kbd> <kbd>2</kbd> ／ <kbd>ESC</kbd> でいつでも戻る ／ PCキーボード推奨<br>
-      正しいキーだけが進む。ミスは減点、コンボで爆稼ぎや。
-    </p>
+    <p class="title-note th-line"><span class="th-prompt">&gt;</span> <span id="typeHint"></span><span class="th-caret"></span></p>
+  </div>
+
+  <div id="bootOverlay" aria-hidden="true">
+    <div class="boot-box">
+      <pre id="bootLog"></pre>
+      <div class="boot-bar"><i id="bootFill"></i></div>
+      <div class="boot-skip">クリック / 任意キーでスキップ</div>
+    </div>
   </div>
 </div>
 
@@ -772,7 +1024,7 @@ body.theme-it .gcross::before,body.theme-it .gcross::after{background:#22D3EE;}
 <script>
 "use strict";
 /* =========================================================
-   ぬりタイプ！ v3 — 建築×IT／完工モード＋タイムアタック
+   ぬりタイプ！ v4 — 起動演出＋ライブタイトル（建築×IT／完工＋タイムアタック）
    1語打つごとに建物が1面ずつ塗り上がる / 朝→夕方へ時間が進む
 ========================================================= */
 
@@ -1241,6 +1493,7 @@ const SEL = { genre:"kenchiku", style:"classic", modeKey:null, diff:"normal", se
 function show(name){
   Object.values(screens).forEach(s=>s.classList.remove("active"));
   screens[name].classList.add("active");
+  if(typeof fxSync === "function") fxSync();
 }
 
 /* ---------------- navigation ---------------- */
@@ -1252,7 +1505,10 @@ function applyTheme(){
     const e=$(id); if(e){ e.textContent = g.name + "｜" + g.label; }
   });
 }
+let NAVLOCK = false;
 function selectGenre(gk){
+  if(NAVLOCK) return;
+  NAVLOCK = true;
   SEL.genre = gk;
   applyTheme();
   const g = GENRES[gk];
@@ -1260,7 +1516,23 @@ function selectGenre(gk){
   $("chTa").textContent = g.cardHead;
   $("cardClassic").style.setProperty("--mc", gk==="it" ? "#22D3EE" : "#1E8A4C");
   $("cardTa").style.setProperty("--mc", gk==="it" ? "#F472B6" : "#D63B2F");
-  show("style");
+  // ワープ演出してから遷移
+  const inner = $("titleInner");
+  const vg = document.querySelector(".t-vignette");
+  seWord();
+  if(inner && !window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    inner.classList.add("warp");
+    if(vg) vg.classList.add("flash");
+    setTimeout(()=>{
+      inner.classList.remove("warp");
+      if(vg) vg.classList.remove("flash");
+      show("style");
+      NAVLOCK = false;
+    }, 380);
+  }else{
+    show("style");
+    NAVLOCK = false;
+  }
 }
 function selectStyle(st){
   SEL.style = st;
@@ -2364,6 +2636,7 @@ function quitToTitle(){
 const on = (name)=>screens[name].classList.contains("active");
 document.addEventListener("keydown",(e)=>{
   ac();
+  if(typeof BOOT !== "undefined" && BOOT.active){ endBoot(false); e.preventDefault(); return; }
   if(on("title")){
     if(e.key==="1"){ selectGenre("kenchiku"); e.preventDefault(); }
     if(e.key==="2"){ selectGenre("it"); e.preventDefault(); }
@@ -2458,6 +2731,182 @@ setInterval(()=>{
   }
   updateStats();
 }, 200);
+
+/* ==================== TITLE v4 : 背景FXエンジン ==================== */
+const TFX = { raf:0, parts:[], comets:[], mx:.5, my:.5, running:false, last:0, ctx:null };
+function fxResize(){
+  const c = $("fxCanvas"); if(!c) return;
+  c.width = window.innerWidth; c.height = window.innerHeight;
+}
+function fxInit(){
+  const c = $("fxCanvas"); if(!c || !c.getContext) return;
+  TFX.ctx = c.getContext("2d");
+  if(!TFX.ctx) return;
+  fxResize();
+  window.addEventListener("resize", fxResize);
+  TFX.parts = [];
+  for(let i=0;i<64;i++){
+    const it = Math.random() < .5; // true=コード文字(シアン) false=塗料粒(オレンジ)
+    TFX.parts.push({
+      it, g: GLYPHS[(Math.random()*GLYPHS.length)|0],
+      x:Math.random(), y:Math.random(),
+      z:.35+Math.random()*.65,
+      vy:(it? -1 : -.6)*(7+Math.random()*11),
+      vx:(Math.random()-.5)*7,
+      s: it? 9+Math.random()*9 : 1.5+Math.random()*2.6,
+      ph:Math.random()*Math.PI*2
+    });
+  }
+  document.addEventListener("mousemove",(e)=>{
+    TFX.mx = e.clientX/window.innerWidth;
+    TFX.my = e.clientY/window.innerHeight;
+  });
+}
+function fxLoop(t){
+  if(!screens.title.classList.contains("active") || !TFX.ctx){ TFX.running=false; return; }
+  TFX.raf = requestAnimationFrame(fxLoop);
+  const c = $("fxCanvas"), ctx = TFX.ctx;
+  const dt = Math.min(.05, (t-TFX.last)/1000 || .016); TFX.last = t;
+  const W = c.width, H = c.height;
+  ctx.clearRect(0,0,W,H);
+  const px = TFX.mx-.5, py = TFX.my-.5;
+  for(const p of TFX.parts){
+    p.y += p.vy*dt/H; p.x += p.vx*dt/W; p.ph += dt;
+    if(p.y < -.06){ p.y = 1.06; p.x = Math.random(); }
+    if(p.x < -.06) p.x = 1.06; else if(p.x > 1.06) p.x = -.06;
+    const X = p.x*W + Math.sin(p.ph)*7*p.z - px*44*p.z;
+    const Y = p.y*H - py*32*p.z;
+    ctx.globalAlpha = .1 + .3*p.z;
+    if(p.it){
+      ctx.fillStyle = "#57C7E8";
+      ctx.font = (p.s*p.z).toFixed(1)+"px ui-monospace,Menlo,Consolas,monospace";
+      ctx.fillText(p.g, X, Y);
+    }else{
+      ctx.fillStyle = "#F0A519";
+      ctx.beginPath(); ctx.arc(X, Y, p.s*p.z, 0, 7); ctx.fill();
+    }
+  }
+  // 流れ星（データコメット）
+  if(Math.random() < dt/4) TFX.comets.push({
+    x:-.08*W, y:Math.random()*H*.55, v:620+Math.random()*420, it:Math.random()<.5
+  });
+  ctx.globalAlpha = 1;
+  TFX.comets = TFX.comets.filter(cm=>{
+    cm.x += cm.v*dt;
+    const col = cm.it ? "34,211,238" : "240,133,25";
+    const gr = ctx.createLinearGradient(cm.x-150, cm.y+12, cm.x, cm.y);
+    gr.addColorStop(0, `rgba(${col},0)`); gr.addColorStop(1, `rgba(${col},.5)`);
+    ctx.strokeStyle = gr; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cm.x-150, cm.y+12); ctx.lineTo(cm.x, cm.y); ctx.stroke();
+    return cm.x < W+180;
+  });
+}
+function fxSync(){
+  if(!TFX.ctx) return;
+  const active = screens.title.classList.contains("active");
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(active && !TFX.running && !reduced){
+    TFX.running = true;
+    TFX.last = performance.now();
+    TFX.raf = requestAnimationFrame(fxLoop);
+  }
+}
+
+/* ==================== カード3Dチルト＋アンビエント ==================== */
+document.querySelectorAll(".genre-card").forEach(card=>{
+  card.addEventListener("mousemove",(e)=>{
+    const r = card.getBoundingClientRect();
+    const x = (e.clientX-r.left)/r.width, y = (e.clientY-r.top)/r.height;
+    card.style.setProperty("--rx", ((.5-y)*7).toFixed(2)+"deg");
+    card.style.setProperty("--ry", ((x-.5)*9).toFixed(2)+"deg");
+    card.style.setProperty("--gx", (x*100).toFixed(1)+"%");
+    card.style.setProperty("--gy", (y*100).toFixed(1)+"%");
+  });
+  card.addEventListener("mouseenter",()=>{
+    screens.title.dataset.hover = card.dataset.genre;
+    tone(card.dataset.genre==="it" ? 880 : 520, .05, "sine", .028);
+  });
+  card.addEventListener("mouseleave",()=>{
+    card.style.setProperty("--rx","0deg");
+    card.style.setProperty("--ry","0deg");
+    delete screens.title.dataset.hover;
+  });
+});
+
+/* ==================== タイプ式ヒント ==================== */
+const HINTS = [
+  "業種を選択 ── クリック or キー [1] [2]",
+  "正しいキーだけが進む。ミスは減点や。",
+  "コンボを繋いで爆稼ぎせよ。",
+  "タイムアタックで自己ベスト更新や。",
+  "ESC でいつでも戻れる ── PCキーボード推奨"
+];
+let hIdx = 0, hTimer = null;
+function typeHint(){
+  const elm = $("typeHint"); if(!elm) return;
+  const msg = HINTS[hIdx++ % HINTS.length];
+  let i = 0;
+  clearInterval(hTimer);
+  elm.textContent = "";
+  hTimer = setInterval(()=>{
+    if(!screens.title.classList.contains("active")) return; // 離脱中は一時停止
+    if(i < msg.length){ elm.textContent = msg.slice(0, ++i); }
+    else{ clearInterval(hTimer); hTimer = setTimeout(eraseHint, 2400); }
+  }, 42);
+}
+function eraseHint(){
+  const elm = $("typeHint");
+  clearInterval(hTimer);
+  hTimer = setInterval(()=>{
+    if(!screens.title.classList.contains("active")) return;
+    const t = elm.textContent;
+    if(t.length){ elm.textContent = t.slice(0, -1); }
+    else{ clearInterval(hTimer); typeHint(); }
+  }, 15);
+}
+
+/* ==================== ブートシーケンス ==================== */
+const BOOT = { active:true, timers:[] };
+const BOOT_LINES = [
+  "> NURI-OS v3.0 起動シーケンス開始",
+  "> 塗料タンク 加圧 .............. OK",
+  "> 足場データ 読込 .............. OK",
+  "> ニューラルリンク 接続 ........ OK",
+  "> 現場マニフェスト 同期 ........ OK",
+  "> READY ── ご安全に！"
+];
+function runBoot(){
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){ endBoot(true); return; }
+  const log = $("bootLog"), fill = $("bootFill");
+  BOOT_LINES.forEach((ln,k)=>{
+    BOOT.timers.push(setTimeout(()=>{
+      if(!BOOT.active) return;
+      log.textContent += ln + "\n";
+      fill.style.width = Math.round((k+1)/BOOT_LINES.length*100) + "%";
+      tone(420+k*90, .05, "square", .03);
+    }, 300 + k*230));
+  });
+  BOOT.timers.push(setTimeout(()=>endBoot(false), 300 + BOOT_LINES.length*230 + 450));
+}
+function endBoot(instant){
+  if(!BOOT.active) return;
+  BOOT.active = false;
+  BOOT.timers.forEach(clearTimeout);
+  const ov = $("bootOverlay");
+  if(instant){ ov.style.display = "none"; }
+  else{
+    ov.classList.add("off");
+    seWhistle();
+    setTimeout(()=>{ ov.style.display = "none"; }, 500);
+  }
+  document.body.classList.add("booted");
+  setTimeout(typeHint, 1600);
+}
+$("bootOverlay").addEventListener("click", ()=>{ ac(); endBoot(false); });
+
+fxInit();
+fxSync();
+runBoot();
 </script>
 </body>
 </html>
